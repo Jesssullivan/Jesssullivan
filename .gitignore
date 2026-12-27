@@ -1,3 +1,3 @@
-.venv/
-__pycache__/
-*.pyc
+# What a build leaves behind. The page, its figures and segments.json are outputs that are committed.
+/bazel-*
+/result
