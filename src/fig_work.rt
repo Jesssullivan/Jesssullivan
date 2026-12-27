@@ -21,7 +21,7 @@ const MARGIN: usize = 40;
 /// All that the figure shows, as text: each row's name and its detail line.
 pub fn describe(profile: &Profile) -> Vec<u8> {
     let mut text = Vec::new();
-    text.extend_from_slice(b"Where Jess worked and when.");
+    text.extend_from_slice(b"Work by year.");
     for role in profile.roles.as_slice() {
         text.push(b' ');
         text.extend_from_slice(role.short.as_slice());

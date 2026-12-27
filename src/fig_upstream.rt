@@ -18,7 +18,7 @@ const MARGIN: usize = 40;
 /// All that the figure shows, as text: each row's project, pull request and day.
 pub fn describe(profile: &Profile) -> Vec<u8> {
     let mut line = Vec::new();
-    line.extend_from_slice(b"Which projects merged her code and when.");
+    line.extend_from_slice(b"Pull requests merged into other projects, by day.");
     for merge in profile.upstream.as_slice() {
         if merge.is_shown {
             line.push(b' ');
