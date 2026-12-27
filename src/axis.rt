@@ -1,0 +1,40 @@
+//! The one mapping from a day to a place across a figure. Both dated figures draw their years with it.
+
+use alloc::vec::Vec;
+
+use crate::dates;
+use crate::model::Tone;
+use crate::svg;
+use crate::svg::Drawing;
+use crate::text;
+
+/// Where the first day and the last day stand.
+pub const LEFT: usize = 370;
+pub const RIGHT: usize = 1160;
+/// The days from the first day to the last: January 1, 2017 to January 1, 2028.
+const DAYS: usize = 4017;
+
+/// A day's place across the figure, in whole numbers. `None` past the last day.
+pub fn x_of(day: usize) -> Option<usize> {
+    if day > DAYS {
+        return None;
+    }
+    Some(LEFT + (RIGHT - LEFT) * day / DAYS)
+}
+
+/// A line for each year from `top` to `bottom`, the axis along `bottom`, and each year's number below it.
+pub fn draw(drawing: &mut Drawing, tone: &Tone, top: usize, bottom: usize) -> Option<()> {
+    let ink = tone.ink.as_slice();
+    let mut year = dates::FIRST_YEAR;
+    while year <= dates::LAST_YEAR {
+        let x = x_of(dates::year_start(year)?)?;
+        drawing.line(x, top, x, bottom, ink, 18);
+        let mut number = Vec::new();
+        text::push_number(&mut number, year);
+        let place = svg::Place { x, y: bottom + 28, size: 18, weight: 400, anchor: svg::MIDDLE, slot: 60 };
+        drawing.label(&place, ink, number.as_slice());
+        year += 1;
+    }
+    drawing.line(LEFT, bottom, RIGHT, bottom, ink, 100);
+    Some(())
+}

@@ -1,0 +1,173 @@
+//! Prints the profile page and its figures from `data/profile.json` and `data/palette.json`.
+//!
+//! It builds `README.md`, six figures under `img/` and `segments.json` in memory, checks them, and only then
+//! writes them into the working folder. Its exit status says which rule stopped it.
+
+use alloc::vec::Vec;
+use bump::PerThread;
+use page::Segment;
+
+mod axis;
+mod compose;
+mod dates;
+mod fig_learning;
+mod fig_upstream;
+mod fig_work;
+mod json;
+mod model;
+mod svg;
+mod text;
+
+#[global_allocator]
+static HEAP: PerThread = PerThread;
+
+const NO_FILE: u8 = 1;
+const BAD_JSON: u8 = 2;
+const BAD_FIELD: u8 = 3;
+const NOT_CLEAN: u8 = 4;
+const HAS_DASH: u8 = 6;
+const OVERFLOWS: u8 = 7;
+const BAD_DATE: u8 = 8;
+const NOT_SORTED: u8 = 9;
+const NOT_SEEN: u8 = 10;
+const NOT_WRITTEN: u8 = 11;
+
+/// Each figure in its light scheme and its dark one.
+#[derive(Drop)]
+struct Figures {
+    work: (Vec<u8>, Vec<u8>),
+    upstream: (Vec<u8>, Vec<u8>),
+    learning: (Vec<u8>, Vec<u8>),
+}
+
+#[derive(Drop)]
+struct Outputs {
+    page: Vec<u8>,
+    segments: Vec<u8>,
+    figures: Figures,
+}
+
+/// `None` if a label runs past its slot.
+fn draw(profile: &model::Profile, days: &model::Days, palette: &model::Palette) -> Option<Figures> {
+    Some(Figures {
+        work: (fig_work::draw(profile, days, &palette.light)?, fig_work::draw(profile, days, &palette.dark)?),
+        upstream: (
+            fig_upstream::draw(profile, days, &palette.light)?,
+            fig_upstream::draw(profile, days, &palette.dark)?,
+        ),
+        learning: (fig_learning::draw(profile, &palette.light)?, fig_learning::draw(profile, &palette.dark)?),
+    })
+}
+
+/// The rules that the rows keep before anything is composed. 0 if they hold.
+fn rules(profile: &model::Profile) -> u8 {
+    if !model::has_clean_links(profile) {
+        return NOT_CLEAN;
+    }
+    if !model::is_sorted(profile) {
+        return NOT_SORTED;
+    }
+    if !model::has_seen_dates(profile) {
+        return NOT_SEEN;
+    }
+    0
+}
+
+fn has_dash(outputs: &Outputs) -> bool {
+    let figures = &outputs.figures;
+    text::has_dash(outputs.page.as_slice())
+        || text::has_dash(outputs.segments.as_slice())
+        || text::has_dash(figures.work.0.as_slice())
+        || text::has_dash(figures.work.1.as_slice())
+        || text::has_dash(figures.upstream.0.as_slice())
+        || text::has_dash(figures.upstream.1.as_slice())
+        || text::has_dash(figures.learning.0.as_slice())
+        || text::has_dash(figures.learning.1.as_slice())
+}
+
+/// Every output, built and checked, or the exit status of the rule that stopped it.
+fn build(profile: &model::Profile, palette: &model::Palette) -> Result<Outputs, u8> {
+    let fault = rules(profile);
+    if fault != 0 {
+        return Err(fault);
+    }
+    let Some(days) = model::days(profile) else {
+        return Err(BAD_DATE);
+    };
+    let segments: Vec<Segment> = match compose::compose(profile) {
+        Ok(segments) => segments,
+        Err(fault) => return Err(fault),
+    };
+    if !page::is_clean(segments.as_slice()) {
+        return Err(NOT_CLEAN);
+    }
+    let Some(figures) = draw(profile, &days, palette) else {
+        return Err(OVERFLOWS);
+    };
+    let outputs =
+        Outputs { page: page::page(segments.as_slice()), segments: json::write_segments(segments.as_slice()), figures };
+    if has_dash(&outputs) {
+        return Err(HAS_DASH);
+    }
+    Ok(outputs)
+}
+
+#[unconfined]
+fn write_figures(figures: &Figures) -> bool {
+    os::write_file(b"img/work-light.svg\0", figures.work.0.as_slice())
+        && os::write_file(b"img/work-dark.svg\0", figures.work.1.as_slice())
+        && os::write_file(b"img/upstream-light.svg\0", figures.upstream.0.as_slice())
+        && os::write_file(b"img/upstream-dark.svg\0", figures.upstream.1.as_slice())
+        && os::write_file(b"img/learning-light.svg\0", figures.learning.0.as_slice())
+        && os::write_file(b"img/learning-dark.svg\0", figures.learning.1.as_slice())
+}
+
+#[unconfined]
+fn write(outputs: &Outputs) -> bool {
+    write_figures(&outputs.figures)
+        && os::write_file(b"segments.json\0", outputs.segments.as_slice())
+        && os::write_file(b"README.md\0", outputs.page.as_slice())
+}
+
+/// A data file's JSON, or the exit status that says why not.
+#[unconfined]
+fn read(path: &[u8]) -> Result<json::Value, u8> {
+    let Some(text) = os::read_file(path) else {
+        return Err(NO_FILE);
+    };
+    let Some(data) = json::parse(text.as_slice()) else {
+        return Err(BAD_JSON);
+    };
+    Ok(data)
+}
+
+#[unconfined]
+fn run() -> Result<(), u8> {
+    let profile_data = match read(b"data/profile.json\0") {
+        Ok(data) => data,
+        Err(fault) => return Err(fault),
+    };
+    let palette_data = match read(b"data/palette.json\0") {
+        Ok(data) => data,
+        Err(fault) => return Err(fault),
+    };
+    let Some(profile) = model::profile(&profile_data) else {
+        return Err(BAD_FIELD);
+    };
+    let Some(palette) = model::palette(&palette_data) else {
+        return Err(BAD_FIELD);
+    };
+    let outputs = match build(&profile, &palette) {
+        Ok(outputs) => outputs,
+        Err(fault) => return Err(fault),
+    };
+    if write(&outputs) { Ok(()) } else { Err(NOT_WRITTEN) }
+}
+
+#[unconfined]
+fn main() -> u8 {
+    match run() {
+        Ok(()) => 0,
+        Err(fault) => fault,
+    }
+}

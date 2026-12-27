@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" font-family="'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">
+  <title>Upstream</title>
+  <desc>Which projects merged her code and when. caddyserver/xcaddy, pull request 238, merged 2025-05-05. chapel-lang/mason-registry, pull request 77, merged 2026-01-16. ciscoheat/sveltekit-superforms, pull request 678, merged 2026-02-22. diku-dk/futhark, pull request 2365, merged 2026-02-10. ggml-org/llama.cpp, pull request 29283, merged 2026-09-25. indutny/fft.js, pull request 13, merged 2021-01-11. keepassxreboot/keepassxc, pull request 13383, merged 2026-05-27. Klipper3d/klipper, pull request 6112, merged 2023-03-28. laurent22/joplin, pull request 3570, merged 2020-08-02. manaflow-ai/cmux, pull request 1877, merged 2026-03-21. NixOS/nixpkgs, pull request 516711, merged 2026-06-04. numtide/nix-vm-test, pull request 172, merged 2026-04-22. rspamd/rspamd, pull request 5923, merged 2026-03-09. shikijs/textmate-grammars-themes, pull request 203, merged 2026-05-19.</desc>
+  <style>.m{animation:show .5s ease-out both}@keyframes show{from{opacity:0}}@media (prefers-reduced-motion:reduce){.m{animation:none}}</style>
+  <line x1="370" y1="20" x2="370" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="370" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2017</text>
+  <line x1="441" y1="20" x2="441" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="441" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2018</text>
+  <line x1="513" y1="20" x2="513" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="513" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2019</text>
+  <line x1="585" y1="20" x2="585" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="585" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2020</text>
+  <line x1="657" y1="20" x2="657" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="657" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2021</text>
+  <line x1="729" y1="20" x2="729" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="729" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2022</text>
+  <line x1="800" y1="20" x2="800" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="800" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2023</text>
+  <line x1="872" y1="20" x2="872" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="872" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2024</text>
+  <line x1="944" y1="20" x2="944" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="944" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2025</text>
+  <line x1="1016" y1="20" x2="1016" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="1016" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2026</text>
+  <line x1="1088" y1="20" x2="1088" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="1088" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2027</text>
+  <line x1="1160" y1="20" x2="1160" y2="408" stroke="#0e0a0b" stroke-opacity=".18"/>
+  <text x="1160" y="436" font-size="18" text-anchor="middle" fill="#0e0a0b" textLength="43.2" lengthAdjust="spacing">2028</text>
+  <line x1="370" y1="408" x2="1160" y2="408" stroke="#0e0a0b"/>
+  <text x="340" y="44" font-size="20" text-anchor="end" fill="#5e1a30" textLength="72" lengthAdjust="spacing">xcaddy</text>
+  <line x1="370" y1="38" x2="1160" y2="38" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:180ms" cx="969" cy="38" r="6" fill="#95455c"/>
+  <text x="340" y="70" font-size="20" text-anchor="end" fill="#5e1a30" textLength="168" lengthAdjust="spacing">mason-registry</text>
+  <line x1="370" y1="64" x2="1160" y2="64" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:240ms" cx="1019" cy="64" r="6" fill="#95455c"/>
+  <text x="340" y="96" font-size="20" text-anchor="end" fill="#5e1a30" textLength="240" lengthAdjust="spacing">sveltekit-superforms</text>
+  <line x1="370" y1="90" x2="1160" y2="90" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:360ms" cx="1026" cy="90" r="6" fill="#95455c"/>
+  <text x="340" y="122" font-size="20" text-anchor="end" fill="#5e1a30" textLength="84" lengthAdjust="spacing">futhark</text>
+  <line x1="370" y1="116" x2="1160" y2="116" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:300ms" cx="1024" cy="116" r="6" fill="#95455c"/>
+  <text x="340" y="148" font-size="20" text-anchor="end" fill="#5e1a30" textLength="108" lengthAdjust="spacing">llama.cpp</text>
+  <line x1="370" y1="142" x2="1160" y2="142" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:780ms" cx="1068" cy="142" r="6" fill="#95455c"/>
+  <text x="340" y="174" font-size="20" text-anchor="end" fill="#5e1a30" textLength="72" lengthAdjust="spacing">fft.js</text>
+  <line x1="370" y1="168" x2="1160" y2="168" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:60ms" cx="659" cy="168" r="6" fill="#95455c"/>
+  <text x="340" y="200" font-size="20" text-anchor="end" fill="#5e1a30" textLength="108" lengthAdjust="spacing">keepassxc</text>
+  <line x1="370" y1="194" x2="1160" y2="194" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:660ms" cx="1045" cy="194" r="6" fill="#95455c"/>
+  <text x="340" y="226" font-size="20" text-anchor="end" fill="#5e1a30" textLength="84" lengthAdjust="spacing">klipper</text>
+  <line x1="370" y1="220" x2="1160" y2="220" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:120ms" cx="817" cy="220" r="6" fill="#95455c"/>
+  <text x="340" y="252" font-size="20" text-anchor="end" fill="#5e1a30" textLength="72" lengthAdjust="spacing">joplin</text>
+  <line x1="370" y1="246" x2="1160" y2="246" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:0ms" cx="627" cy="246" r="6" fill="#95455c"/>
+  <text x="340" y="278" font-size="20" text-anchor="end" fill="#5e1a30" textLength="48" lengthAdjust="spacing">cmux</text>
+  <line x1="370" y1="272" x2="1160" y2="272" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:480ms" cx="1031" cy="272" r="6" fill="#95455c"/>
+  <text x="340" y="304" font-size="20" text-anchor="end" fill="#5e1a30" textLength="84" lengthAdjust="spacing">nixpkgs</text>
+  <line x1="370" y1="298" x2="1160" y2="298" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:720ms" cx="1046" cy="298" r="6" fill="#95455c"/>
+  <text x="340" y="330" font-size="20" text-anchor="end" fill="#5e1a30" textLength="132" lengthAdjust="spacing">nix-vm-test</text>
+  <line x1="370" y1="324" x2="1160" y2="324" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:540ms" cx="1038" cy="324" r="6" fill="#95455c"/>
+  <text x="340" y="356" font-size="20" text-anchor="end" fill="#5e1a30" textLength="72" lengthAdjust="spacing">rspamd</text>
+  <line x1="370" y1="350" x2="1160" y2="350" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:420ms" cx="1029" cy="350" r="6" fill="#95455c"/>
+  <text x="340" y="382" font-size="20" text-anchor="end" fill="#5e1a30" textLength="288" lengthAdjust="spacing">textmate-grammars-themes</text>
+  <line x1="370" y1="376" x2="1160" y2="376" stroke="#95455c" stroke-opacity=".25"/>
+  <circle class="m" style="animation-delay:600ms" cx="1043" cy="376" r="6" fill="#95455c"/>
+</svg>

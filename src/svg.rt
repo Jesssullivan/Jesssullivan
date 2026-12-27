@@ -1,0 +1,206 @@
+//! Builds the text of a figure. Rattle's library has no XML.
+//!
+//! A figure has no ground: nothing is drawn behind it. It loads nothing, so it names no font file and no address
+//! but the one that says it is SVG.
+
+use alloc::vec::Vec;
+
+use crate::text;
+
+/// Where a label's `x` stands in it.
+pub const START: usize = 0;
+pub const MIDDLE: usize = 1;
+pub const END: usize = 2;
+
+/// A mark with this step does not fade in.
+pub const STILL: usize = 1000;
+
+/// Where a label goes, how large it is and how much room it has.
+#[derive(Drop)]
+pub struct Place {
+    pub x: usize,
+    /// The base line.
+    pub y: usize,
+    pub size: usize,
+    /// 400 is regular.
+    pub weight: usize,
+    pub anchor: usize,
+    /// The width that the label may take.
+    pub slot: usize,
+}
+
+/// The figure so far.
+#[derive(Drop)]
+pub struct Drawing {
+    text: Vec<u8>,
+    /// Whether every label so far stays in its slot.
+    fits: bool,
+}
+
+impl Drawing {
+    /// The title names the figure, and the description says all that it shows.
+    pub fn new(width: usize, height: usize, title: &[u8], description: &[u8]) -> Drawing {
+        let mut svg = Vec::new();
+        svg.extend_from_slice(b"<svg xmlns=\"http://www.w3.org/2000/svg\"");
+        attribute(&mut svg, b"width", width);
+        attribute(&mut svg, b"height", height);
+        svg.extend_from_slice(b" viewBox=\"0 0 ");
+        text::push_number(&mut svg, width);
+        svg.push(b' ');
+        text::push_number(&mut svg, height);
+        svg.extend_from_slice(b"\" role=\"img\" font-family=\"'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace\">\n");
+        svg.extend_from_slice(b"  <title>");
+        text::push_escaped(&mut svg, title);
+        svg.extend_from_slice(b"</title>\n  <desc>");
+        text::push_escaped(&mut svg, description);
+        svg.extend_from_slice(b"</desc>\n");
+        push_style(&mut svg);
+        Drawing { text: svg, fits: true }
+    }
+
+    /// A line 1 wide, at so many hundredths of its colour.
+    pub fn line(&mut self, x1: usize, y1: usize, x2: usize, y2: usize, colour: &[u8], strength: usize) {
+        self.text.extend_from_slice(b"  <line");
+        attribute(&mut self.text, b"x1", x1);
+        attribute(&mut self.text, b"y1", y1);
+        attribute(&mut self.text, b"x2", x2);
+        attribute(&mut self.text, b"y2", y2);
+        paint(&mut self.text, b"stroke", colour);
+        if strength < 100 {
+            self.text.extend_from_slice(b" stroke-opacity=\".");
+            if strength < 10 {
+                self.text.push(b'0');
+            }
+            text::push_number(&mut self.text, strength);
+            self.text.push(b'"');
+        }
+        self.text.extend_from_slice(b"/>\n");
+    }
+
+    /// A rule of some thickness, from left to right.
+    pub fn rule(&mut self, x: usize, y: usize, width: usize, thickness: usize, colour: &[u8]) {
+        self.text.extend_from_slice(b"  <rect");
+        attribute(&mut self.text, b"x", x);
+        attribute(&mut self.text, b"y", y);
+        attribute(&mut self.text, b"width", width);
+        attribute(&mut self.text, b"height", thickness);
+        paint(&mut self.text, b"fill", colour);
+        self.text.extend_from_slice(b"/>\n");
+    }
+
+    /// A bar: a dated role.
+    pub fn bar(&mut self, x: usize, y: usize, width: usize, height: usize, colour: &[u8], step: usize) {
+        self.text.extend_from_slice(b"  <rect");
+        motion(&mut self.text, step);
+        attribute(&mut self.text, b"x", x);
+        attribute(&mut self.text, b"y", y);
+        attribute(&mut self.text, b"width", width);
+        attribute(&mut self.text, b"height", height);
+        paint(&mut self.text, b"fill", colour);
+        self.text.extend_from_slice(b"/>\n");
+    }
+
+    /// A dot: a merged pull request, or one of the three that say a bar runs on.
+    pub fn dot(&mut self, x: usize, y: usize, radius: usize, colour: &[u8], step: usize) {
+        self.text.extend_from_slice(b"  <circle");
+        motion(&mut self.text, step);
+        attribute(&mut self.text, b"cx", x);
+        attribute(&mut self.text, b"cy", y);
+        attribute(&mut self.text, b"r", radius);
+        paint(&mut self.text, b"fill", colour);
+        self.text.extend_from_slice(b"/>\n");
+    }
+
+    /// An open square with a dashed edge: a target. Its edge is 2 wide and lies inside the side given.
+    pub fn target(&mut self, x: usize, y: usize, side: usize, colour: &[u8], step: usize) {
+        self.text.extend_from_slice(b"  <rect");
+        motion(&mut self.text, step);
+        attribute(&mut self.text, b"x", x + 1);
+        attribute(&mut self.text, b"y", y + 1);
+        attribute(&mut self.text, b"width", side - 2);
+        attribute(&mut self.text, b"height", side - 2);
+        self.text.extend_from_slice(b" fill=\"none\"");
+        paint(&mut self.text, b"stroke", colour);
+        self.text.extend_from_slice(b" stroke-width=\"2\" stroke-dasharray=\"4 2\"/>\n");
+    }
+
+    /// A label. Its length is set to three fifths of its size for each character, whichever typeface draws it.
+    pub fn label(&mut self, place: &Place, colour: &[u8], label: &[u8]) {
+        if !text::fits(label, place.size, place.slot) {
+            self.fits = false;
+            return;
+        }
+        self.text.extend_from_slice(b"  <text");
+        attribute(&mut self.text, b"x", place.x);
+        attribute(&mut self.text, b"y", place.y);
+        attribute(&mut self.text, b"font-size", place.size);
+        if place.weight != 400 {
+            attribute(&mut self.text, b"font-weight", place.weight);
+        }
+        if place.anchor == MIDDLE {
+            self.text.extend_from_slice(b" text-anchor=\"middle\"");
+        }
+        if place.anchor == END {
+            self.text.extend_from_slice(b" text-anchor=\"end\"");
+        }
+        paint(&mut self.text, b"fill", colour);
+        push_length(&mut self.text, text::count(label) * place.size);
+        self.text.push(b'>');
+        text::push_escaped(&mut self.text, label);
+        self.text.extend_from_slice(b"</text>\n");
+    }
+
+    /// `None` if a label ran past its slot.
+    pub fn finish(self) -> Option<Vec<u8>> {
+        let Drawing { mut text, fits } = self;
+        if !fits {
+            return None;
+        }
+        text.extend_from_slice(b"</svg>\n");
+        Some(text)
+    }
+}
+
+/// Marks fade in once. What is written in each mark is its last state, so a viewer that plays nothing shows that.
+fn push_style(out: &mut Vec<u8>) {
+    out.extend_from_slice(b"  <style>.m{animation:show .5s ease-out both}@keyframes show{from{opacity:0}}");
+    out.extend_from_slice(b"@media (prefers-reduced-motion:reduce){.m{animation:none}}</style>\n");
+}
+
+/// A mark's place in the order of fading in: 60 milliseconds for each step.
+fn motion(out: &mut Vec<u8>, step: usize) {
+    if step >= STILL {
+        return;
+    }
+    out.extend_from_slice(b" class=\"m\" style=\"animation-delay:");
+    text::push_number(out, step * 60);
+    out.extend_from_slice(b"ms\"");
+}
+
+fn attribute(out: &mut Vec<u8>, name: &[u8], value: usize) {
+    out.push(b' ');
+    out.extend_from_slice(name);
+    out.extend_from_slice(b"=\"");
+    text::push_number(out, value);
+    out.push(b'"');
+}
+
+fn paint(out: &mut Vec<u8>, name: &[u8], colour: &[u8]) {
+    out.push(b' ');
+    out.extend_from_slice(name);
+    out.extend_from_slice(b"=\"");
+    text::push_escaped(out, colour);
+    out.push(b'"');
+}
+
+/// The label's length: three fifths of the product of its characters and its size, to a tenth.
+fn push_length(out: &mut Vec<u8>, sized: usize) {
+    let tenths = sized * 6;
+    out.extend_from_slice(b" textLength=\"");
+    text::push_number(out, tenths / 10);
+    if tenths % 10 != 0 {
+        out.push(b'.');
+        text::push_number(out, tenths % 10);
+    }
+    out.extend_from_slice(b"\" lengthAdjust=\"spacing\"");
+}
