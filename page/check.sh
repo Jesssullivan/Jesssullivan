@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Has AnTT check that README.md is the page that specs/Lib.antt describes for segments.json, and that its links
 # are the addresses of the link segments, in order. It then tests that each of those addresses is in the data.
-# Usage: page/check.sh [SEGMENTS [PAGE [DATA]]], with RATTLE_TOOLCHAIN naming the folder that holds the Rattle clone.
+# Usage: page/check.sh [SEGMENTS [PAGE [DATA]]], with ANTT naming the proof assistant and ANTT_LIBRARY its library.
 # PAGE_SPEC names another spec to check against, which page/refusals.sh uses.
 # Trusted: this script, jq, od, Bash and AnTT.
 set -euo pipefail
@@ -10,9 +10,8 @@ root=$(dirname "$here")
 segments=$(realpath "${1:-$root/segments.json}")
 page=$(realpath "${2:-$root/README.md}")
 data=$(realpath "${3:-$root/data/profile.json}")
-toolchain=${RATTLE_TOOLCHAIN:?name the folder that holds the Rattle clone}
-antt=${ANTT:-$toolchain/rattle/rattle/build/cargo/release/antt}
-library=${ANTT_LIBRARY:-$toolchain/rattle/antt/lib}
+antt=${ANTT:?name the antt executable}
+library=${ANTT_LIBRARY:?name the folder antt/lib of the Rattle source}
 work=${PAGE_CHECK_WORK:-$(mktemp -d)}
 [ -n "${PAGE_CHECK_WORK:-}" ] || trap 'rm -rf "$work"' EXIT
 
@@ -48,7 +47,7 @@ bytes='def bytes: explode | map(
 } > "$work/src/Input.antt"
 printf 'from Prim.Native.Nat use ℕ\nfrom std.List use List, [], ◌∷◌\n\nabbrev pub written : List ℕ\nwritten = [ %s ]\n' \
   "$(od -An -v -tu1 "$page" | xargs | sed 's/ /, /g')" > "$work/src/Output.antt"
-"$antt" check ${ANTT_FLAGS:-} "$work/src"
+"$antt" check --no-cache "$work/src"
 
 # Each link's address is one that the data file gives: a row of links, a project or a merged pull request.
 jq -e --slurpfile data "$data" '
