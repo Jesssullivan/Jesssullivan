@@ -1,3 +1,2 @@
-# What a build leaves behind. The page, its figures and segments.json are outputs that are committed.
-/bazel-*
-/result
+# What a build leaves behind.
+/result*

@@ -1,0 +1,10 @@
+//! The smallest program. The build compiles it once, to keep the compiled steps of Rattle's library.
+
+use bump::PerThread;
+
+#[global_allocator]
+static HEAP: PerThread = PerThread;
+
+fn main() -> u8 {
+    0
+}
