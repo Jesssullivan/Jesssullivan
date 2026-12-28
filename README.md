@@ -1,291 +1,426 @@
 <div align="center">
 
-<img src="img/heron.png" alt="Great Blue Heron" width="672">
+<img src="header_image.png" alt="Great Blue Heron" width="672" />
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/hello-dark.svg"><img src="img/hello-light.svg" alt="Full Stack Engineer | DevSecOps | Agent Orchestration | ML/HPC" width="100%"></picture>
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=36BCF7&center=true&vCenter=true&width=800&lines=Full+Stack+Engineer+%7C+DevSecOps+%7C+Agent+Orchestration+%7C+ML%2FHPC;Chapel+%7C+Haskell+%7C+Python+%7C+TypeScript+%7C+SvelteKit+%7C+Go;C%2B%2B+%7C+R+%7C+Zig+%7C+Nix+%7C+Rust+SIMD+%7C+Futhark+%7C+Emacs+Lisp;Computer+Vision+%7C+Fine-Grained+Classification+%7C+WASM+Inference;K8s+%7C+Ansible+%7C+GitLab+CI+%7C+Apache+Solr+%7C+Bazel;Global+DNS+%7C+k8gb+%7C+CoreDNS+%7C+NAT+Punching+%7C+MetalLB;GIS+%7C+Cartography+%7C+Remote+Sensing+%7C+R+%7C+QGIS;LangChain+%7C+LangGraph+%7C+pgvector+%7C+vLLM+%7C+Custom+Embeddings;Multilocal+Orchestration+%7C+RKE2+%7C+Rancher+%7C+OpenTofu;3D+Printing+%7C+OpenSCAD+%7C+Fusion+360+%7C+Arduino+%7C+RPi;TensorFlow+%7C+NumPy+%7C+Pandas+%7C+Flask+%7C+Docker+%7C+WebAssembly;9-String+Guitar+%7C+12-String+Acoustic+%7C+Rotary+Yamaha+Organ;ACME+Certs+%7C+SAML+%7C+KeePassXC+%7C+SearXNG+%7C+Caddy;Photography+%7C+Mass+Audubon+%7C+Goth+Nights+%7C+Bagel+Baker;Merlin+Sound+ID+%7C+Birder+%7C+Musician+%7C+Baker+%7C+Bard)](https://git.io/typing-svg)
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/blog-dark.svg"><img src="img/chips/blog-light.svg" alt="Blog: transscendsurvival.org" width="238"></picture>](https://transscendsurvival.org) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/cv-dark.svg"><img src="img/chips/cv-light.svg" alt="CV: web and PDF" width="145"></picture>](https://transscendsurvival.org/cv) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/sponsor-dark.svg"><img src="img/chips/sponsor-light.svg" alt="Sponsor: Jesssullivan" width="188"></picture>](https://github.com/sponsors/Jesssullivan) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/xoxd-dark.svg"><img src="img/chips/xoxd-light.svg" alt="xoxd.ai" width="83"></picture>](https://xoxd.ai/)
-
-[<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/ask-dark.svg"><img src="img/chips/ask-light.svg" alt="Ask me a question: why are you so cool?" width="317"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=Why+are+you+so+cool%3F&body=%F0%9F%A4%94+No+but+seriously+though...&labels=question) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/hire-dark.svg"><img src="img/chips/hire-light.svg" alt="Hire me: I have budget" width="195"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I%27d+like+to+hire+you&body=Hi+Jess%21%0A%0AWe+have+a+role+that+might+interest+you...%0A%0A**Company%3A**+%0A**Role%3A**+%0A**Compensation%3A**+&labels=opportunity) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/work-dark.svg"><img src="img/chips/work-light.svg" alt="Work for me: let's build together" width="274"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I+want+to+work+with+you&body=Hi+Jess%21%0A%0AI+saw+your+work+and+I%27d+love+to+collaborate...%0A%0A**About+me%3A**+%0A**What+I+bring%3A**+&labels=collaboration)
+[![Ask me a question](https://img.shields.io/badge/Ask%20me%20a%20question-why%20are%20you%20so%20cool%3F-36BCF7?style=for-the-badge)](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=Why+are+you+so+cool%3F&body=%F0%9F%A4%94+No+but+seriously+though...&labels=question)
+[![Hire me](https://img.shields.io/badge/Hire%20me-I%20have%20budget-2ea44f?style=for-the-badge)](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I%27d+like+to+hire+you&body=Hi+Jess%21%0A%0AWe+have+a+role+that+might+interest+you...%0A%0A**Company%3A**+%0A**Role%3A**+%0A**Compensation%3A**+&labels=opportunity)
+[![Work for me](https://img.shields.io/badge/Work%20for%20me-let%27s%20build%20together-blueviolet?style=for-the-badge)](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I+want+to+work+with+you&body=Hi+Jess%21%0A%0AI+saw+your+work+and+I%27d+love+to+collaborate...%0A%0A**About+me%3A**+%0A**What+I+bring%3A**+&labels=collaboration)
 
 </div>
 
-# Jess Sullivan / xoxd ^w^
+<table>
+<tr>
+<td valign="top" width="60%">
 
-she/they
-
-Nice to meet you! ^w^
-
-<details>
-<summary>What she works in and plays, a line at a time</summary>
-
-- Full Stack Engineer | DevSecOps | Agent Orchestration | ML/HPC
-- Chapel | Haskell | Python | TypeScript | SvelteKit | Go
-- C++ | R | Zig | Nix | Rust SIMD | Futhark | Emacs Lisp
-- Computer Vision | Fine-Grained Classification | WASM Inference
-- K8s | Ansible | GitLab CI | Apache Solr | Bazel
-- Global DNS | k8gb | CoreDNS | NAT Punching | MetalLB
-- GIS | Cartography | Remote Sensing | R | QGIS
-- LangChain | LangGraph | pgvector | vLLM | Custom Embeddings
-- Multilocal Orchestration | RKE2 | Rancher | OpenTofu
-- 3D Printing | OpenSCAD | Fusion 360 | Arduino | RPi
-- TensorFlow | NumPy | Pandas | Flask | Docker | WebAssembly
-- 9-String Guitar | 12-String Acoustic | Rotary Yamaha Organ
-- ACME Certs | SAML | KeePassXC | SearXNG | Caddy
-- Photography | Mass Audubon | Goth Nights | Bagel Baker
-- Merlin Sound ID | Birder | Musician | Baker | Bard
-
-</details>
-
-## Founder's note
+### Jess Sullivan / xoxd ^w^
 
 Full stack **engineer**, ***musician***, and *birdwatcher* based in ~~ipv6 squat space~~ New England (Lewiston, ME + Boston, MA). 🏡
 
-I build planet scale infrastructure tooling for fun, architect and enchant digital automata, hack upon compilers :thinking: I love learning new languages, futzing around with hardware, occasionally attempt to run businesses and maintain a *lot* of fun projects here and elsewhere.
+I build planet scale infrastructure tooling for fun, architect and enchant digital automata, hack upon compilers :thinking: I love learning new languages, futzing around with hardware, occasionally attempt to run businesses and maintain a *lot* of fun projects here and elsewhere.  
 
-Hey! I am always hacking, learning, building, reading, and tinkering. Day in, day out, this is what I do.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/bitbanger-dark.svg"><img src="img/chips/bitbanger-light.svg" alt="bitbanger" width="97"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/nat-wanderer-dark.svg"><img src="img/chips/nat-wanderer-light.svg" alt="NAT wanderer" width="119"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/sillygoose-dark.svg"><img src="img/chips/sillygoose-light.svg" alt="sillygoose" width="104"></picture>
 
-<details>
-<summary>The founder bio, as xoxd.ai prints it</summary>
+</td>
+<td valign="top" width="40%">
 
-Jess Sullivan is the firm's Principal Engineer, chief scientist and chief technology officer. Before xoxd.ai, Jess grew the Ithaca Generator (IG), a 501c3 makerspace into a highly successful, 200+ member institution, providing local incubation and R&D collaboration with Cornell and Ithaca College. Through Jess's vision, IG grew to serve as a valuable educational resource for libraries, k-12 schools and peer STEM orgs throughout the Finger Lakes region. Jess also ran Modern Alchemy, a successful board game bar in Ithaca, now closed, and led goth nights, historical and period events, art shows and retro gaming events and tournaments. Jess played an instrumental role in launching the D&M Makerspace at Plymouth State University, in collaboration with Artisan's Asylum Makerspace in Cambridge, MA, serving as the First Fellow and taught Intro to Electromechanics, as well as spearheading the lab's first suite of local tech startups in the area, including Adaptive Motorsport, a ventilator manufacturing initiative and a bare metal security coprocessor startup. As a dynamic staff member of Cornell, Jess built and launched Merlin Sound ID with the Cornell lab of ornithology, a globally acclaimed bird song ID application, leading major advancements in practical Machine Learning research and implementation. During her work with Cornell, Jess built and ran the fab lab of the Department of Landscape Architecture and taught graduate students advanced GIS programming and rapid iteration through experiment design and fabrication. Jess taught advanced GIS programming at Plymouth State University, in addition to founding the university's hacking club, for which she taught CAD/CAM and reverse engineering classes. Past clients for GIS, survey and lidar work include numerous New Hampshire towns, regional commissions, nonprofits, medical and police departments as well as the National Park Service.
+[![Blog](https://img.shields.io/badge/Blog-transscendsurvival.org-36BCF7?style=flat-square)](https://transscendsurvival.org)
+[![GitHub](https://img.shields.io/badge/GitHub-Jesssullivan-181717?style=flat-square&logo=github)](https://github.com/Jesssullivan)
+[![CV](https://img.shields.io/badge/CV-Download%20PDF-green?style=flat-square)](https://transscendsurvival.org/cv)
+[![Sponsor](https://img.shields.io/badge/Sponsor-Jesssullivan-ea4aaa?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Jesssullivan)
+[![EFF](https://img.shields.io/badge/EFF-Member-red?style=flat-square&logo=eff&logoColor=white)](https://www.eff.org/)
+<a href="https://www.fightforthefuture.org/"><img src="idl_badge.png" alt="Member of The Internet Defense League" height="20" /></a>
+![Profile Views](https://komarev.com/ghpvc/?username=Jesssullivan&color=blueviolet&style=flat-square&label=PROFILE+VIEWS)
+![bitbanger](https://img.shields.io/badge/bitbanger-333333?style=flat-square)
+![NAT wanderer](https://img.shields.io/badge/NAT%20wanderer-006D77?style=flat-square)
+![sillygoose](https://img.shields.io/badge/sillygoose-FF69B4?style=flat-square)
+![Rocky Linux](https://img.shields.io/badge/RESF-10B981?style=flat-square&logo=rockylinux&logoColor=white)
+![Apache Solr](https://img.shields.io/badge/Apache%20Solr-D22128?style=flat-square&logo=apache&logoColor=white)
+![Chapel](https://img.shields.io/badge/Chapel-3B4D61?style=flat-square&logoColor=white)
+![Skeleton UI](https://img.shields.io/badge/Skeleton%20UI-EC4899?style=flat-square&logo=svelte&logoColor=white)
+![SearXNG](https://img.shields.io/badge/SearXNG-2E8B57?style=flat-square&logo=searxng&logoColor=white)
+![KeePassXC](https://img.shields.io/badge/KeePassXC-6CAC4D?style=flat-square&logo=keepassxc&logoColor=white)
+![Futhark](https://img.shields.io/badge/Futhark-5e5086?style=flat-square&logoColor=white)
+![xCaddy](https://img.shields.io/badge/xCaddy-1F88E5?style=flat-square&logo=caddy&logoColor=white)
+![fft.js](https://img.shields.io/badge/fft.js-333333?style=flat-square&logo=javascript&logoColor=F7DF1E)
+![libdns](https://img.shields.io/badge/libdns-00695C?style=flat-square&logo=go&logoColor=white)
+![The-Compiler](https://img.shields.io/badge/The--Compiler-Freya%20Bruhin-blueviolet?style=flat-square&logo=githubsponsors&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+[![Xe Iaso](https://img.shields.io/badge/xeiaso.net-blueviolet?style=flat-square)](https://xeiaso.net/)
+![svelte-superforms](https://img.shields.io/badge/svelte--superforms-FF3E00?style=flat-square&logo=svelte&logoColor=white)
+[![Gabby](https://img.shields.io/badge/haskellforall.com-blueviolet?style=flat-square)](https://haskellforall.com/)
+![Skeleton](https://img.shields.io/badge/Skeleton-EC4899?style=flat-square&logo=githubsponsors&logoColor=white)
+![purpl3F0x](https://img.shields.io/badge/purpl3F0x-9C27B0?style=flat-square&logo=githubsponsors&logoColor=white)
+![Klipper](https://img.shields.io/badge/Klipper-B71C1C?style=flat-square&logo=klipper&logoColor=white)
 
-xoxd.ai prints this bio at [xoxd.ai/people](https://xoxd.ai/people/).
 
-</details>
 
-**Jess Sullivan**, Principal Engineer, Founder, [xoxd.ai](https://xoxd.ai/). xoxd is her long-standing hacker tag. The firm carries it as its name.
+</td>
+</tr>
+<tr>
+<td align="center" valign="middle">
 
-The plan for xoxd.ai Laboratories is at [xoxd.ai/laboratories](https://xoxd.ai/laboratories). Two papers for the City of Lewiston are public: the [pre-application](https://xoxd.ai/city/pre-application.pdf) and the [business plan](https://xoxd.ai/city/business-plan.pdf).
+<img src="CodeCogsEqn-1.png" alt="Learning = internet * (time + standards * Ambition) / Difficulty" width="400" />
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/learning-dark.svg"><img src="img/learning-light.svg" alt="Learning = internet × (time + standards × Ambition) / Difficulty" width="100%"></picture>
+</td>
 
-## Repositories
+</tr>
+</table>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/map-dark.svg"><img src="img/map-light.svg" alt="Chart of 74 public repositories, placed by shared topics and language. The tables below list each one." width="100%"></picture>
+---
 
-Each mark is one of her public repositories. Two that share topics and a language sit close together, and the lines show where they crowd. A ring marks a push in the last 30 days. Across and down have no meaning of their own, and the chart can rearrange when a repository is added.
+### GitHub Activity
 
-| Languages | Repositories |
-|---|---|
-| Python, R and notebooks | 29 |
-| TypeScript, Svelte and Swift | 13 |
-| C, C++, Rust, Zig and Go | 16 |
-| Chapel, Lisp and Ruby | 7 |
-| Shell, Just and templates | 7 |
-| Another language, or none set | 2 |
-| All on the chart | 74 |
+<div align="center">
 
-Some of the repositories under her account.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="github-stats-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="github-stats.svg" />
+  <img alt="GitHub Stats" src="github-stats.svg" />
+</picture>
 
-| Project | What it is |
-|---|---|
-| [canon-megatank-reset](https://github.com/Jesssullivan/canon-megatank-reset) | A native Linux, key-free and cloud-free reset for the Canon G-series MegaTank ink absorber full error. |
-| [hiberpower-ntfs](https://github.com/Jesssullivan/hiberpower-ntfs) | ASM2362 NVMe recovery experiments and research around FTL corruption |
-| [MerlinAI-Interpreters](https://github.com/Jesssullivan/MerlinAI-Interpreters) | Experiments, interpreter implementations, demos, data ingress tangents and lots of notes for birdsong identification  machine learning |
-| [tummycrypt](https://github.com/Jesssullivan/tummycrypt) | Self-hosted file sync with end-to-end encryption, on-demand hydration and fleet sync. |
-| [quickchpl](https://github.com/Jesssullivan/quickchpl) | Simple Property-Based Testing for Chapel Language |
-| [XoxdWM](https://github.com/Jesssullivan/XoxdWM) | An eye-gesture VR and BCI XWayland Emacs window manager. |
-| [DarwinNicUtil](https://github.com/Jesssullivan/DarwinNicUtil) | Extensible utility for out-of-band management and air-gapped network devices, mostly for institutional Macs. |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="top-langs-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="top-langs.svg" />
+  <img alt="Top Languages" src="top-langs.svg" />
+</picture>
 
-<details>
-<summary>Every repository on the chart</summary>
+</div>
 
-| Repository | Languages | Last push | Stars |
-|---|---|---|---|
-| [AccuWixReport](https://github.com/Jesssullivan/AccuWixReport) | Python, R and notebooks | 2024-01-01 | 0 |
-| [acuity-admin-skills](https://github.com/Jesssullivan/acuity-admin-skills) | TypeScript, Svelte and Swift | 2026-07-18 | 1 |
-| [AeroTaz5_hotfix](https://github.com/Jesssullivan/AeroTaz5_hotfix) | C, C++, Rust, Zig and Go | 2020-07-29 | 0 |
-| [Ansible-DAG-Harness](https://github.com/Jesssullivan/Ansible-DAG-Harness) | Python, R and notebooks | 2026-02-08 | 1 |
-| [aoc-2025](https://github.com/Jesssullivan/aoc-2025) | Chapel, Lisp and Ruby | 2026-01-12 | 0 |
-| [aperture-bootstrap](https://github.com/Jesssullivan/aperture-bootstrap) | C, C++, Rust, Zig and Go | 2026-02-26 | 2 |
-| [Arduino_Coil_Winder](https://github.com/Jesssullivan/Arduino_Coil_Winder) | C, C++, Rust, Zig and Go | 2020-12-28 | 7 |
-| [bbox-jest-puppeteer](https://github.com/Jesssullivan/bbox-jest-puppeteer) | TypeScript, Svelte and Swift | 2021-02-11 | 0 |
-| [bulkload](https://github.com/Jesssullivan/bulkload) | C, C++, Rust, Zig and Go | 2026-12-16 | 0 |
-| [canon-megatank-reset](https://github.com/Jesssullivan/canon-megatank-reset) | Python, R and notebooks | 2026-10-06 | 13 |
-| [ChapelTests](https://github.com/Jesssullivan/ChapelTests) | Chapel, Lisp and Ruby | 2019-09-15 | 0 |
-| [chrome-remote-desktop-budgie](https://github.com/Jesssullivan/chrome-remote-desktop-budgie) | Python, R and notebooks | 2021-09-11 | 6 |
-| [clipi](https://github.com/Jesssullivan/clipi) | Python, R and notebooks | 2020-10-06 | 0 |
-| [darkmap.phasi.space](https://github.com/Jesssullivan/darkmap.phasi.space) | TypeScript, Svelte and Swift | 2026-12-17 | 0 |
-| [DarwinNicUtil](https://github.com/Jesssullivan/DarwinNicUtil) | Python, R and notebooks | 2026-09-27 | 2 |
-| [dcx2496-control](https://github.com/Jesssullivan/dcx2496-control) | C, C++, Rust, Zig and Go | 2026-12-16 | 0 |
-| [DoverDisplay](https://github.com/Jesssullivan/DoverDisplay) | Another language, or none set | 2021-01-27 | 1 |
-| [FastPhotoAPI](https://github.com/Jesssullivan/FastPhotoAPI) | Python, R and notebooks | 2024-12-20 | 1 |
-| [FieldProcessing](https://github.com/Jesssullivan/FieldProcessing) | Python, R and notebooks | 2019-11-09 | 0 |
-| [Flask-Manager](https://github.com/Jesssullivan/Flask-Manager) | Python, R and notebooks | 2019-12-08 | 0 |
-| [Funmat-HT-Notes](https://github.com/Jesssullivan/Funmat-HT-Notes) | Another language, or none set | 2020-06-05 | 0 |
-| [gdrive-mounts](https://github.com/Jesssullivan/gdrive-mounts) | Python, R and notebooks | 2026-10-27 | 0 |
-| [GIS_Shortcuts](https://github.com/Jesssullivan/GIS_Shortcuts) | Python, R and notebooks | 2026-02-10 | 2 |
-| [gnucashr](https://github.com/Jesssullivan/gnucashr) | C, C++, Rust, Zig and Go | 2026-03-20 | 2 |
-| [HCI-notes](https://github.com/Jesssullivan/HCI-notes) | Shell, Just and templates | 2025-02-18 | 0 |
-| [hiberpower-ntfs](https://github.com/Jesssullivan/hiberpower-ntfs) | C, C++, Rust, Zig and Go | 2026-04-28 | 7 |
-| [homebrew-omux](https://github.com/Jesssullivan/homebrew-omux) | Chapel, Lisp and Ruby | 2026-07-11 | 1 |
-| [IntroTypeScript](https://github.com/Jesssullivan/IntroTypeScript) | TypeScript, Svelte and Swift | 2022-11-29 | 0 |
-| [Jess-AOC-2023](https://github.com/Jesssullivan/Jess-AOC-2023) | Python, R and notebooks | 2023-12-11 | 0 |
-| [Jesssullivan](https://github.com/Jesssullivan/Jesssullivan) | Shell, Just and templates | 2026-12-28 | 2 |
-| [LeafletSync](https://github.com/Jesssullivan/LeafletSync) | Shell, Just and templates | 2021-01-26 | 0 |
-| [magiclantern_hydrogen](https://github.com/Jesssullivan/magiclantern_hydrogen) | C, C++, Rust, Zig and Go | 2026-10-27 | 1 |
-| [MembershipWorks-Migration](https://github.com/Jesssullivan/MembershipWorks-Migration) | Python, R and notebooks | 2022-08-16 | 0 |
-| [MerlinAI-Interpreters](https://github.com/Jesssullivan/MerlinAI-Interpreters) | TypeScript, Svelte and Swift | 2026-12-25 | 5 |
-| [misc](https://github.com/Jesssullivan/misc) | Python, R and notebooks | 2022-07-12 | 0 |
-| [misc-roi-distance-notes](https://github.com/Jesssullivan/misc-roi-distance-notes) | Python, R and notebooks | 2021-01-05 | 0 |
-| [mo-image-identifier](https://github.com/Jesssullivan/mo-image-identifier) | Python, R and notebooks | 2021-03-22 | 2 |
-| [modular-atx-power-rack](https://github.com/Jesssullivan/modular-atx-power-rack) | Python, R and notebooks | 2026-08-01 | 1 |
-| [momo](https://github.com/Jesssullivan/momo) | C, C++, Rust, Zig and Go | 2020-11-11 | 0 |
-| [oauth-mux](https://github.com/Jesssullivan/oauth-mux) | Python, R and notebooks | 2026-12-17 | 3 |
-| [OminousBeepingApp](https://github.com/Jesssullivan/OminousBeepingApp) | TypeScript, Svelte and Swift | 2021-07-05 | 0 |
-| [pixelwise-research](https://github.com/Jesssullivan/pixelwise-research) | TypeScript, Svelte and Swift | 2026-10-07 | 2 |
-| [prompt-toon](https://github.com/Jesssullivan/prompt-toon) | C, C++, Rust, Zig and Go | 2026-11-09 | 0 |
-| [quickchpl](https://github.com/Jesssullivan/quickchpl) | Chapel, Lisp and Ruby | 2026-01-17 | 2 |
-| [remote-juggler](https://github.com/Jesssullivan/remote-juggler) | Chapel, Lisp and Ruby | 2026-10-22 | 0 |
-| [rJDKmanager](https://github.com/Jesssullivan/rJDKmanager) | Python, R and notebooks | 2019-11-06 | 0 |
-| [rules_tectonic](https://github.com/Jesssullivan/rules_tectonic) | Shell, Just and templates | 2026-10-27 | 0 |
-| [Shiny-Apps](https://github.com/Jesssullivan/Shiny-Apps) | Python, R and notebooks | 2021-02-24 | 1 |
-| [squirrel-leaflet-annotation](https://github.com/Jesssullivan/squirrel-leaflet-annotation) | TypeScript, Svelte and Swift | 2021-02-24 | 0 |
-| [tagnotes](https://github.com/Jesssullivan/tagnotes) | Chapel, Lisp and Ruby | 2019-09-20 | 0 |
-| [tailnet-acl](https://github.com/Jesssullivan/tailnet-acl) | Python, R and notebooks | 2026-12-27 | 1 |
-| [tailnet-trashmonitor](https://github.com/Jesssullivan/tailnet-trashmonitor) | Shell, Just and templates | 2026-10-27 | 0 |
-| [TarrytownNY-Notes](https://github.com/Jesssullivan/TarrytownNY-Notes) | Python, R and notebooks | 2022-08-29 | 0 |
-| [tetrahedron](https://github.com/Jesssullivan/tetrahedron) | TypeScript, Svelte and Swift | 2024-02-22 | 0 |
-| [timberbuddy](https://github.com/Jesssullivan/timberbuddy) | TypeScript, Svelte and Swift | 2026-10-15 | 1 |
-| [tinyclaw](https://github.com/Jesssullivan/tinyclaw) | C, C++, Rust, Zig and Go | 2026-04-16 | 1 |
-| [tinyland-cleanup](https://github.com/Jesssullivan/tinyland-cleanup) | C, C++, Rust, Zig and Go | 2026-12-26 | 2 |
-| [tinyland-goo](https://github.com/Jesssullivan/tinyland-goo) | TypeScript, Svelte and Swift | 2026-12-22 | 0 |
-| [tinyland-hexstrunk](https://github.com/Jesssullivan/tinyland-hexstrunk) | Python, R and notebooks | 2026-02-27 | 1 |
-| [tinyland-huskycat](https://github.com/Jesssullivan/tinyland-huskycat) | Python, R and notebooks | 2026-04-15 | 1 |
-| [tinyland-kdbx](https://github.com/Jesssullivan/tinyland-kdbx) | Python, R and notebooks | 2026-02-21 | 1 |
-| [tmpUI](https://github.com/Jesssullivan/tmpUI) | TypeScript, Svelte and Swift | 2021-03-15 | 0 |
-| [ts-caddy](https://github.com/Jesssullivan/ts-caddy) | Shell, Just and templates | 2025-03-31 | 0 |
-| [tsidp-flags](https://github.com/Jesssullivan/tsidp-flags) | TypeScript, Svelte and Swift | 2026-12-02 | 0 |
-| [tummycrypt](https://github.com/Jesssullivan/tummycrypt) | C, C++, Rust, Zig and Go | 2026-12-01 | 4 |
-| [TurkeyProbe](https://github.com/Jesssullivan/TurkeyProbe) | C, C++, Rust, Zig and Go | 2023-11-26 | 0 |
-| [USBoN](https://github.com/Jesssullivan/USBoN) | Python, R and notebooks | 2021-09-12 | 6 |
-| [winrm-molecule-forkbomb-demo](https://github.com/Jesssullivan/winrm-molecule-forkbomb-demo) | Shell, Just and templates | 2026-03-13 | 1 |
-| [Xfinity-WiFi](https://github.com/Jesssullivan/Xfinity-WiFi) | Python, R and notebooks | 2019-08-21 | 1 |
-| [XoxdWM](https://github.com/Jesssullivan/XoxdWM) | Chapel, Lisp and Ruby | 2026-08-29 | 2 |
-| [zig-crypto](https://github.com/Jesssullivan/zig-crypto) | C, C++, Rust, Zig and Go | 2026-07-18 | 1 |
-| [zig-ctap2](https://github.com/Jesssullivan/zig-ctap2) | C, C++, Rust, Zig and Go | 2026-07-18 | 1 |
-| [zig-keychain](https://github.com/Jesssullivan/zig-keychain) | Python, R and notebooks | 2026-04-29 | 1 |
-| [zig-notify](https://github.com/Jesssullivan/zig-notify) | Python, R and notebooks | 2026-04-29 | 1 |
+<div align="center">
 
-</details>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="github-snake.svg" />
+  <img alt="Snake animation" src="github-snake.svg" />
+</picture>
 
-## Work
+</div>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/work-dark.svg"><img src="img/work-light.svg" alt="Work by year. The table below holds each row." width="100%"></picture>
+### Repository Similarity Graph
 
-| What | Role | Where | Years |
-|---|---|---|---|
-| D&M Makerspace, Plymouth State University | First fellow | Plymouth, NH | 2017 to 2020 |
-| Columbari.us LLC | Owner | New Hampshire and New York | 2017 to 2021 |
-| Merlin Sound ID, Cornell Lab of Ornithology | Computer vision software engineer | Ithaca, NY | 2019 to 2021 |
-| Ithaca Generator | Membership chair and 3d printing captain | Ithaca, NY | 2020 to 2022 |
-| Landscape Architecture Makerspace, Cornell CALS | Fabrication laboratory manager | Ithaca, NY | 2021 to 2022 |
-| Healthcare practice | Lead developer and core stakeholder | New York | 2023 to present |
-| Great Falls Tool Bus | Lead developer and core stakeholder | Lewiston, ME | 2026 to present |
-| xoxd.ai Laboratories |  | Lewiston | Target: April 1, 2027 |
+<div align="center">
 
-## Upstream
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="repo-graph-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="repo-graph.svg" />
+  <img alt="Repository Similarity Graph" src="repo-graph.svg" width="960" />
+</picture>
 
-Pull requests merged into other projects.
+*Jaccard similarity of repository language distributions. [View Mermaid version](repo-graph.mmd)*
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/upstream-dark.svg"><img src="img/upstream-light.svg" alt="Pull requests merged into other projects, by day. The table below holds each row." width="100%"></picture>
+</div>
 
-| Project | Pull request | Merged |
-|---|---|---|
-| laurent22/joplin | [#3570](https://github.com/laurent22/joplin/pull/3570) | 2020-08-02 |
-| indutny/fft.js | [#13](https://github.com/indutny/fft.js/pull/13) | 2021-01-11 |
-| indutny/fft.js | [#15](https://github.com/indutny/fft.js/pull/15) | 2021-01-29 |
-| laurent22/joplin | [#4675](https://github.com/laurent22/joplin/pull/4675) | 2021-03-15 |
-| Klipper3d/klipper | [#6112](https://github.com/Klipper3d/klipper/pull/6112) | 2023-03-28 |
-| caddyserver/xcaddy | [#238](https://github.com/caddyserver/xcaddy/pull/238) | 2025-05-05 |
-| chapel-lang/mason-registry | [#77](https://github.com/chapel-lang/mason-registry/pull/77) | 2026-01-16 |
-| diku-dk/futhark | [#2365](https://github.com/diku-dk/futhark/pull/2365) | 2026-02-10 |
-| ciscoheat/sveltekit-superforms | [#678](https://github.com/ciscoheat/sveltekit-superforms/pull/678) | 2026-02-22 |
-| rspamd/rspamd | [#5923](https://github.com/rspamd/rspamd/pull/5923) | 2026-03-09 |
-| manaflow-ai/cmux | [#1877](https://github.com/manaflow-ai/cmux/pull/1877) | 2026-03-21 |
-| numtide/nix-vm-test | [#172](https://github.com/numtide/nix-vm-test/pull/172) | 2026-04-22 |
-| shikijs/textmate-grammars-themes | [#203](https://github.com/shikijs/textmate-grammars-themes/pull/203) | 2026-05-19 |
-| keepassxreboot/keepassxc | [#13383](https://github.com/keepassxreboot/keepassxc/pull/13383) | 2026-05-27 |
-| NixOS/nixpkgs | [#516711](https://github.com/NixOS/nixpkgs/pull/516711) | 2026-06-04 |
-| ggml-org/llama.cpp | [#29283](https://github.com/ggml-org/llama.cpp/pull/29283) | 2026-09-25 |
-| NixOS/nixpkgs | [#566995](https://github.com/NixOS/nixpkgs/pull/566995) | 2026-09-28 |
-| DeterminateSystems/nix-src | [#650](https://github.com/DeterminateSystems/nix-src/pull/650) | 2026-10-02 |
-| Plan-Vert/open-letter | [#191](https://github.com/Plan-Vert/open-letter/pull/191) | 2026-10-05 |
-| NousResearch/hermes-agent | [#143964](https://github.com/NousResearch/hermes-agent/pull/143964) | 2026-10-25 |
+---
 
-## The year
+### Experience & Ventures
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/year-dark.svg"><img src="img/year-light.svg" alt="Contributions by day for the last year: 96,494 in all. The table below gives each month." width="100%"></picture>
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Contributions by day, as her public GitHub calendar counts them. The calendar counts work in private repositories and names none of it. The day's refresh of this page is a commit in her name, so each day that it runs counts as a day active.
+**Systems Analyst (DevSecOps)**; Bates College
+- Legacy modernization, bespoke Ansible extensions, roles & plugins
+- Apache Solr, ACME cert management, SAML integrations
+- GitLab AutoDevOps, RKE2 + Rancher, promoter of IaC practices :tm:
+- Orchestration, packaging & tooling work
 
-| Month | Contributions | Days active |
-|---|---|---|
-| December 2025 | 12 | 3 |
-| January 2026 | 748 | 22 |
-| February 2026 | 5,194 | 28 |
-| March 2026 | 2,321 | 31 |
-| April 2026 | 5,604 | 30 |
-| May 2026 | 5,197 | 31 |
-| June 2026 | 1,429 | 30 |
-| July 2026 | 4,845 | 31 |
-| August 2026 | 4,530 | 31 |
-| September 2026 | 8,176 | 30 |
-| October 2026 | 21,363 | 30 |
-| November 2026 | 19,784 | 30 |
-| December 2026 | 17,291 | 27 |
-| The year | 96,494 | 354 |
+**CV/ML Software Engineer**; Macaulay Library *(2018–2022)*
+- Developed & launched [Merlin Sound ID](https://merlin.allaboutbirds.org/) & The Machine Learning Blog
+- Fine-grained ML annotation tools for audio classification
+- Internal classification & model evaluation web APIs
+- Python (TensorFlow, NumPy, Pandas), Flask, TypeScript, Docker, WASM
 
-## Writing
+**Fabrication Lab Manager**; Cornell CALS *(2021–2022)*
+- Rapid fabrication curricula for Landscape Architecture students & faculty
+- OpenSCAD, Fusion 360, C++ tiler development
 
-Her five newest posts on [transscendsurvival.org](https://transscendsurvival.org).
+</td>
+<td width="50%" valign="top">
 
-- 2026-06-09: [Hacking Canon MegaTank and clearing 5B00 Lock: A Native Waste-Ink Reset over USB with Ghidra, Frida and friends](https://transscendsurvival.org/blog/clearing-canon-5b00-lock-native-key-free-megatank-reset)
-- 2026-06-08: [Week Notes: scroll wheels, spring legs, and chasing the sun](https://transscendsurvival.org/blog/week-notes-scroll-wheels-and-chasing-the-sun)
-- 2026-06-08: [Glue You Can See in UV](https://transscendsurvival.org/blog/glue-you-can-see-in-uv)
-- 2026-05-29: [Gingersnap Cookies (from a milk-free, soy-free recipe card)](https://transscendsurvival.org/blog/gingersnap-cookies)
-- 2026-05-11: [Trashmonitor to oggle my goggles and behold the blinkenlights](https://transscendsurvival.org/blog/trashmonitor-tailnet-window-into-the-hardware-pile)
+**xoxd.ai** *(2024–Present)*
+- Massively parallel, provable, **ownable** infrastructure
+- Seeking funding, stealthmode
 
-## Beyond code
+**Tinyland.dev, Inc** *(2024–Present)*
+- Funded hackerspace initiative, stealthmode
+
+**Kitten Spit Labs** *(2022–Present)*
+- Ultrasonic phantom network gel synthesis. *currently on mfg. pause*
+
+**Columbari.us LLC** *(2017–2021)*
+- Independent Gov. contractor in GIS & ML
+
+**Moonlight Coworking LLC** *(2024)*
+- Shelved rapidfab / HPC hackerspace initiative in NY
+
+
+Clients:
+
+![NPS](https://img.shields.io/badge/National%20Park%20Service-006B3F?style=flat-square&logo=nps&logoColor=white)
+![FHC](https://img.shields.io/badge/Foundation%20for%20Healthy%20Communities-1976D2?style=flat-square)
+![GPRED](https://img.shields.io/badge/GPRED-5D4037?style=flat-square)
+![NBRC](https://img.shields.io/badge/Northern%20Border%20Regional%20Commission-37474F?style=flat-square)
+![Massage Ithaca](https://img.shields.io/badge/Massage%20Ithaca-8E24AA?style=flat-square)
+![Tetrahedron](https://img.shields.io/badge/Tetrahedron-E91E63?style=flat-square)
+![Rossel](https://img.shields.io/badge/Rossel-FF8F00?style=flat-square)
+![STNWL](https://img.shields.io/badge/STNWL-546E7A?style=flat-square)
+![PSU](https://img.shields.io/badge/Plymouth%20State%20University-003DA5?style=flat-square)
+
+</td>
+</tr>
+</table>
+
+### Community
+
+- **RESF Community Member**; Rocky Enterprise Linux Foundation
+- **First Fellow**; D&M Makerspace, Plymouth State University *(2017–2020)*
+- Taught Advanced GIS Programming & Intro to Electromechanics at PSU
+- **Membership Chair & 3D Printing Captain**; Ithaca Generator *(2020–2022)*
+- **COVID-19 PPE manufacturing coordination** across New England makerspaces
+
+### Beyond Code
+
+**Photography**
+
+Cut my teeth professionally with world-renowned aerial photographer Alex MacLean and Mike Nyman Wedding Photography before going into business as J.S. Event Photography. Wrote and taught the youth photography curriculum at Joppa Flats and Drumlin Farm Mass Audubon Wildlife Sanctuaries; programs still going strong. Work featured at Celebrate Newton, Newton Public Library, Pease Public Library, Newtonville Cinema, Newton Camera Club, Broadmoor Wildlife Sanctuary, and in the Newton Tab. Did my own printing on a heavily modified inkjet printer. Completely burnt out from photography by end of 2017, sold all my gear by the end of college.
+
+**Music**
 
 20+ years of guitar; currently play a custom 9-string electric made for me in NH and a 12-string acoustic. 25+ years of piano/organ; primarily on a rotary Yamaha organ these days.
 
 > *"If there were no computers I'd probably be a baker, a minstrel or a bard."*
 
-Sponsoring, as her CV page lists it.
+**Hospitality**
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/the-compiler-dark.svg"><img src="img/chips/the-compiler-light.svg" alt="The-Compiler" width="119"></picture>](https://github.com/The-Compiler) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/xe-iaso-dark.svg"><img src="img/chips/xe-iaso-light.svg" alt="Xe Iaso" width="83"></picture>](https://github.com/Xe) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/skeleton-labs-dark.svg"><img src="img/chips/skeleton-labs-light.svg" alt="Skeleton Labs" width="126"></picture>](https://github.com/skeletonlabs) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/purpl3f0x-dark.svg"><img src="img/chips/purpl3f0x-light.svg" alt="purpl3F0x" width="97"></picture>](https://github.com/purpl3F0x) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/eff-dark.svg"><img src="img/chips/eff-light.svg" alt="EFF" width="54"></picture>](https://www.eff.org/) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/erin-in-the-morning-dark.svg"><img src="img/chips/erin-in-the-morning-light.svg" alt="Erin in the Morning" width="169"></picture>](https://www.erininthemorning.com/) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/the-onion-dark.svg"><img src="img/chips/the-onion-light.svg" alt="The Onion" width="97"></picture>](https://theonion.com/)
+Evening bartender & event organizer at Modern Alchemy Game Bar in Ithaca; organized monthly Goth Nights, art shows & private events. Bartender at The Downstairs Listening Room & Tavern and The Watershed in New York. Casual bagel baker at Tandem Bagel Co in Northampton, MA (Spring 2024).
 
-## xoxd.ai
+---
 
-xoxd.ai develops and harbors semiautonomous systems that serve municipalities, grow hyperlocal economies and build technical literacy in the communities the laboratory serves. xoxd.ai Laboratories is planned for Lewiston, with April 1, 2027 as the target.
+<!--START_SECTION:blog-->
+### Latest Blog Posts
 
-Great Falls Tool Bus is a tool and outdoor gear lending library in a recycled Lewiston city bus, with its whole stack hostable inside the bus on solar power. Jess is its lead developer and a core stakeholder.
+- [Hacking Canon MegaTank and clearing 5B00 Lock: A Native Waste-Ink Reset over USB with Ghidra, Frida and friends](https://transscendsurvival.org/blog/clearing-canon-5b00-lock-native-key-free-megatank-reset) — *Jun 09, 2026*
+- [Glue You Can See in UV](https://transscendsurvival.org/blog/glue-you-can-see-in-uv) — *Jun 08, 2026*
+- [Week Notes: scroll wheels, spring legs, and chasing the sun](https://transscendsurvival.org/blog/week-notes-scroll-wheels-and-chasing-the-sun) — *Jun 08, 2026*
 
-- [xoxd.ai](https://xoxd.ai/)
-- [xoxd-ai on GitHub](https://github.com/xoxd-ai)
-- [Great Falls Tool Bus](https://greatfallstoolbus.org)
+[Read more ->](https://transscendsurvival.org/blog)
+<!--END_SECTION:blog-->
 
-## Contact
+---
 
-Write to [jess@xoxd.ai](mailto:jess@xoxd.ai). The firm's contact page is [xoxd.ai/contact](https://xoxd.ai/contact). Her blog is [transscendsurvival.org](https://transscendsurvival.org).
+### Original Projects
 
-## Build
+<!--START_SECTION:repos-->
 
-A program written in [Rattle](https://github.com/anthropics/rattle) prints this page and its figures from `data/profile.json` and `data/snapshot.json`. One signed commit holds the data, the program and what it printed. Every picture on this page is a file in this repository.
+<details>
+<summary><strong>Languages & Compilers</strong> (8)</summary>
 
-| Checked | How |
-|---|---|
-| The page's Markdown links are the links that the program listed, in order, with no others. | A proof in AnTT, checked against the built page on each build. |
-| On the chart, no name covers another name or another repository's mark, and each is on the canvas. | AnTT computes it from the day's certificate, `built/Built.antt`. |
-| Each month's count is the sum of its days, and the year's count is the sum of the months. | The same. |
-| Each ink at full strength, against the plain ground, is 4.5 to 1 or more for text and 3 to 1 or more for a mark. A fainter mark, such as a quiet day's cell or a line of density, is not checked. | The same. |
-| Each address on the page is in the data, and each name on the chart is a public repository. | Two tests on each build. |
-| The committed page, figures and certificate equal what the build writes. | A test compares them byte for byte. |
-| Each figure has a light and a dark file with the same shapes. | A test swaps the colours and compares. |
-| No label runs past its slot. No output holds an em dash or an en dash. | The program stops and writes nothing. |
+- [**futhark-bessel**](https://github.com/Jesssullivan/futhark-bessel) — Provenance-clean J0, J1, and positive J1 roots for Futhark *(Python · Aug 2026)*
+- [**remote-juggler**](https://github.com/Jesssullivan/remote-juggler) — Experiment!  Danger!  WIP!  Hide!  Autonomous backend-agnostic identity management for cyborgs *(Chapel · Jul 2026)*
+- [**pixelwise-research**](https://github.com/Jesssullivan/pixelwise-research) — WIP, danger be lurking!  Novel glyph compositor research with Futhark webGPU investigating vector... *(TypeScript · 2 ★ · Apr 2026)*
+- [**quickchpl**](https://github.com/Jesssullivan/quickchpl) — Simple Property-Based Testing for Chapel Language *(Chapel · 2 ★ · Jan 2026)*
+- [**aoc-2025**](https://github.com/Jesssullivan/aoc-2025) — Example usage of quickchpl PBT Mason library for a few AoC 2025 problems in CI *(Chapel · Jan 2026)*
+- [**Jess-AOC-2023**](https://github.com/Jesssullivan/Jess-AOC-2023) — Jess's solutions to the 2023 Advent of Code *(Python · Dec 2023)*
+- [**tagnotes**](https://github.com/Jesssullivan/tagnotes) — Google Calendar API with Chapel & Python *(Chapel · Sep 2019)*
+- [**ChapelTests**](https://github.com/Jesssullivan/ChapelTests) — Dupe Checking, String Iteration, Parallel Evaluation in Chapel-language & Python3 *(Chapel · Sep 2019)*
 
-Not proved: the program's own source, and that the bytes of a figure match its certificate. The compiler is a research preview and its front end is trusted. Data read on 2026-12-28.
+</details>
+
+<details>
+<summary><strong>Infrastructure & DevOps</strong> (11)</summary>
+
+- [**tailnet-acl**](https://github.com/Jesssullivan/tailnet-acl) — Dhall-typed Tailscale ACL policy & simple CD infrastructure *(Python · 1 ★ · 4 days ago)*
+- [**DarwinNicUtil**](https://github.com/Jesssullivan/DarwinNicUtil) — Extensible utility for dealing with out-of-band management / air gapped network devices, mostly f... *(Python · 2 ★ · 1 week ago)*
+- [**tinyland-cleanup**](https://github.com/Jesssullivan/tinyland-cleanup) — Cross-platform disk cleanup daemon with graduated thresholds — Go, Nix, systemd/launchd *(Go · 1 ★ · Aug 2026)*
+- [**Dell-7810**](https://github.com/Jesssullivan/Dell-7810) — Notes, instrumentation, configuration and monkey jabber on taking Dell 7810 servers way, way too far *(Shell · 1 ★ · Jul 2026)*
+- [**winrm-molecule-forkbomb-demo**](https://github.com/Jesssullivan/winrm-molecule-forkbomb-demo) — Fast and dirty demo of winrm molecule fork bomb behavior; when trying to go fast goes wrong *(Jinja · 1 ★ · Mar 2026)*
+- [**aperture-bootstrap**](https://github.com/Jesssullivan/aperture-bootstrap) — Bootstrap Tailscale Aperture config from tagged devices using tsnet — How to resolve WhoIs identi... *(Go · 2 ★ · Feb 2026)*
+- [**tinyland-kdbx**](https://github.com/Jesssullivan/tinyland-kdbx) — Native KeePassXC KDBX reader with base58 transport *(Python · 1 ★ · Feb 2026)*
+- [**Ansible-DAG-Harness**](https://github.com/Jesssullivan/Ansible-DAG-Harness) — A disposable self-bootstrapping LangGraph DAG harness for boxing up Ansible iteration cycles in G... *(Python · 1 ★ · Feb 2026)*
+- [**ts-caddy**](https://github.com/Jesssullivan/ts-caddy) — Dreamhost DNS, Caddy, Tailscale, Dreamhost reverse proxy demo *(Jinja · Mar 2025)*
+- [**HCI-notes**](https://github.com/Jesssullivan/HCI-notes) — Misc. notes to share on switch to Proxmox from Harvester *(HCL · Feb 2025)*
+- [**LeafletSync**](https://github.com/Jesssullivan/LeafletSync) — Chindōgu utility prompt & CLI for fetching private releases & files from GitHub & BitBucket *(Shell · Jan 2021)*
+
+</details>
+
+<details>
+<summary><strong>Hardware & Maker</strong> (14)</summary>
+
+- [**tinyland-goo**](https://github.com/Jesssullivan/tinyland-goo) — UV-reactive strontium-aluminate 3D-printer bed glue: recipe, weight scaler, UV coverage-sensing B... *(Svelte · 1 week ago)*
+- [**magiclantern_hydrogen**](https://github.com/Jesssullivan/magiclantern_hydrogen) — ML derivation for Jess's specific stuff: software-defined filter hacking for heavily modified 1d ... *(C · 2 weeks ago)*
+- [**prompt-toon**](https://github.com/Jesssullivan/prompt-toon) — Local agent research condenser with provenance-preserving prompt minimization and measured TOON s... *(C · 2 weeks ago)*
+- [**XoxdWM**](https://github.com/Jesssullivan/XoxdWM) — Eye-gesture VR & BCI XWayland Emacs Window Manager for transhumans and cyborgs *(Emacs Lisp · 2 ★ · 3 weeks ago)*
+- [**oauth-mux**](https://github.com/Jesssullivan/oauth-mux) — WIP!  Experimental!  Sophisticated grand-scale oauth multiplexing for shiny autonomous robots and... *(Zig · 3 ★ · 3 weeks ago)*
+- [**zig-ctap2**](https://github.com/Jesssullivan/zig-ctap2) — Portable FIDO2/WebAuthn in Zig with C FFI — direct USB HID, no Apple entitlements needed *(Zig · 1 ★ · Jul 2026)*
+- [**zig-crypto**](https://github.com/Jesssullivan/zig-crypto) — Portable Zig crypto primitives with a stable C FFI: SHA-256, HMAC, AES-CBC, PBKDF2, P-256, Ed2551... *(Zig · 1 ★ · Jul 2026)*
+- [**hiberpower-ntfs**](https://github.com/Jesssullivan/hiberpower-ntfs) — ASM2362 NVMe recovery experiments and research around FTL corruption *(Zig · 6 ★ · Apr 2026)*
+- [**TurkeyProbe**](https://github.com/Jesssullivan/TurkeyProbe) — for probing the Turkey *(C++ · Nov 2023)*
+- [**DoverDisplay**](https://github.com/Jesssullivan/DoverDisplay) — A stylish enclosure for the Xilinx / Digilent Genesys 2 FPGA + display panel *(1 ★ · Jan 2021)*
+- [**Arduino_Coil_Winder**](https://github.com/Jesssullivan/Arduino_Coil_Winder) — Investigating open-source stepper hardware for coil winding  *(C++ · 7 ★ · Dec 2020)*
+- [**momo**](https://github.com/Jesssullivan/momo) — @ D&M Makerspace *(C++ · Nov 2020)*
+- [**AeroTaz5_hotfix**](https://github.com/Jesssullivan/AeroTaz5_hotfix) — @ D&M Makerspace *(C++ · Jul 2020)*
+- [**Funmat-HT-Notes**](https://github.com/Jesssullivan/Funmat-HT-Notes) — misc notes, files for Funmat HT (late, pre-enhanced) 3d printer *(Jun 2020)*
+
+</details>
+
+<details>
+<summary><strong>ML & Data</strong> (6)</summary>
+
+- [**MerlinAI-Interpreters**](https://github.com/Jesssullivan/MerlinAI-Interpreters) — Experiments, interpreter implementations, demos, data ingress tangents and lots of notes for bird... *(TypeScript · 5 ★ · Mar 2026)*
+- [**gnucashr**](https://github.com/Jesssullivan/gnucashr) — A high performance accounting and financial modeling R package and MCP tool surface for GNUCash, ... *(C++ · 2 ★ · Mar 2026)*
+- [**AccuWixReport**](https://github.com/Jesssullivan/AccuWixReport) — A command line utility generating monthly transaction & superlative financial reports - migration... *(Python · Jan 2024)*
+- [**Shiny-Apps**](https://github.com/Jesssullivan/Shiny-Apps) — Old R / Shiny KML Geoprocessing Tools & Deployment Framework Ideas *(R · 1 ★ · Feb 2021)*
+- [**FieldProcessing**](https://github.com/Jesssullivan/FieldProcessing) — Processing Bird Point Count data.    *(R · Nov 2019)*
+- [**rJDKmanager**](https://github.com/Jesssullivan/rJDKmanager) — Quickly & forcefully manage extra JDKs in base R *(R · Nov 2019)*
+
+</details>
+
+<details>
+<summary><strong>Web & Apps</strong> (13)</summary>
+
+- [**dsa-woodshed.space**](https://github.com/Jesssullivan/dsa-woodshed.space) — Editor-first technical interview practice in Codespaces: ordinary reasoning comments, candidate-o... *(TypeScript · 3 days ago)*
+- [**transfemme-tailoring**](https://github.com/Jesssullivan/transfemme-tailoring) — Build log + interactive alteration calculators for refitting masculine-cut formalwear into a tran... *(Svelte · 2 weeks ago)*
+- [**darkmap.phasi.space**](https://github.com/Jesssullivan/darkmap.phasi.space) — Public dark-sky planning map for astronomy, field sensing, cycling, hiking, and low-light logistics *(TypeScript · 3 weeks ago)*
+- [**acuity-admin-skills**](https://github.com/Jesssullivan/acuity-admin-skills) — Agent automation skills for Acuity Scheduling admin panel leveraging tinyland calendaring stack  *(TypeScript · 1 ★ · Jul 2026)*
+- [**minolta-x370-repair**](https://github.com/Jesssullivan/minolta-x370-repair) — x370 wind lever repair, nothing to see here *(TypeScript · Jul 2026)*
+- [**GIS_Shortcuts**](https://github.com/Jesssullivan/GIS_Shortcuts) — Jess's miscellaneous GIS notes and related tomfoolery  *(R · 2 ★ · Feb 2026)*
+- [**FastPhotoAPI**](https://github.com/Jesssullivan/FastPhotoAPI) — An efficient, flexible, flask-based image server using Lanczos resampling  *(Python · 1 ★ · Dec 2024)*
+- [**timberbuddy**](https://github.com/Jesssullivan/timberbuddy) — Archive of Control Package work for Amish Sawmill *(TypeScript · 1 ★ · Dec 2024)*
+- [**tetrahedron**](https://github.com/Jesssullivan/tetrahedron) — Application for tetrahedron.gay mental health social service *(Svelte · Feb 2024)*
+- [**IntroTypeScript**](https://github.com/Jesssullivan/IntroTypeScript) — Learn how to write a command line utility of your own in pure modern TypeScript *(TypeScript · Nov 2022)*
+- [**USBoN**](https://github.com/Jesssullivan/USBoN) — Let's Automate All The Things *(Python · 6 ★ · Sep 2021)*
+- [**squirrel-leaflet-annotation**](https://github.com/Jesssullivan/squirrel-leaflet-annotation) — leaflet audio annotator for the squirrels & munks *(TypeScript · Feb 2021)*
+- [**bbox-jest-puppeteer**](https://github.com/Jesssullivan/bbox-jest-puppeteer) — Demo Jest + Puppeteer environment for web UI evaluation *(JavaScript · Feb 2021)*
+
+</details>
+
+<details>
+<summary><strong>Other</strong> (20)</summary>
+
+- [**tummycrypt**](https://github.com/Jesssullivan/tummycrypt) — WIP.   *(Rust · 4 ★ · today)*
+- [**rules_tectonic**](https://github.com/Jesssullivan/rules_tectonic) — Bazel rules for compiling LaTeX to PDF with tectonic *(Starlark · 2 weeks ago)*
+- [**dsa-study-packet**](https://github.com/Jesssullivan/dsa-study-packet) — Company-neutral technical interview practice in a real editor: reason in comments, implement, wri... *(Python · 4 weeks ago)*
+- [**modular-atx-power-rack**](https://github.com/Jesssullivan/modular-atx-power-rack) — WIP 19" rack solutions for ATX PSUs a CAD as code experiment *(Python · 1 ★ · Aug 2026)*
+- [**tailnet-trashmonitor**](https://github.com/Jesssullivan/tailnet-trashmonitor) — Tailscale + trash-based webcam streaming solution for monitoring the things; I actually use this ... *(Just · Jul 2026)*
+- [**canon-megatank-reset**](https://github.com/Jesssullivan/canon-megatank-reset) — Native-Linux, key-free, cloud-free reset for the Canon G-series MegaTank 5B00 'ink absorber full'... *(Python · 1 ★ · Jul 2026)*
+- [**homebrew-omux**](https://github.com/Jesssullivan/homebrew-omux) — Public Homebrew tap for oauth-mux *(Ruby · 1 ★ · Jul 2026)*
+- [**zig-keychain**](https://github.com/Jesssullivan/zig-keychain) — Cross-platform keychain abstraction in Zig with C FFI — macOS SecItem / Linux libsecret *(Python · 1 ★ · Apr 2026)*
+- [**zig-notify**](https://github.com/Jesssullivan/zig-notify) — Cross-platform notifications in Zig with C FFI — macOS osascript / Linux libnotify *(Python · 1 ★ · Apr 2026)*
+- [**tinyclaw**](https://github.com/Jesssullivan/tinyclaw) — Efficient verifiable fork of picoclaw for reasoning over recursive development cadence   *(Go · 1 ★ · Apr 2026)*
+- [**tinyland-huskycat**](https://github.com/Jesssullivan/tinyland-huskycat) — A multimodal, deterministic verification middleware for unsupervised, domain-driven iteration *(Python · 1 ★ · Apr 2026)*
+- [**tinyland-hexstrunk**](https://github.com/Jesssullivan/tinyland-hexstrunk) — Formal, tracable, auditable tool surface for playing the bad guy *(Python · 1 ★ · Feb 2026)*
+- [**IG-3DP-Profiles**](https://github.com/Jesssullivan/IG-3DP-Profiles) — Ithaca Generator 3d printer profiles and notes *(Sep 2022)*
+- [**chrome-remote-desktop-budgie**](https://github.com/Jesssullivan/chrome-remote-desktop-budgie) — Fully automated patching for Chrome Remote Desktop on Ubuntu Budgie & GNOME-based desktop environ... *(Python · 6 ★ · Sep 2021)*
+- [**OminousBeepingApp**](https://github.com/Jesssullivan/OminousBeepingApp) — Rick and Morty S4E2 *(Swift · Jul 2021)*
+- [**mo-image-identifier**](https://github.com/Jesssullivan/mo-image-identifier) — Image-based mushroom identification experiments for MushroomObserver.org *(Python · 2 ★ · Mar 2021)*
+- [**misc-roi-distance-notes**](https://github.com/Jesssullivan/misc-roi-distance-notes) — naive distance measurements with opencv *(Python · Jan 2021)*
+- [**clipi**](https://github.com/Jesssullivan/clipi) — Raspberry Pi automation tools and notes for Debian distros- emulate, organize, burn & manage *(Python · Oct 2020)*
+- [**Flask-Manager**](https://github.com/Jesssullivan/Flask-Manager) — Manage multiple single-thread web applications with Flask *(Python · Dec 2019)*
+- [**Xfinity-WiFi**](https://github.com/Jesssullivan/Xfinity-WiFi) — Python/Selenium *(Python · 1 ★ · Aug 2019)*
+
+</details>
+
+*...and [2 more](https://github.com/Jesssullivan?tab=repositories&type=source)*
+<details>
+<summary><strong>tinyland-inc / Languages & Compilers</strong> (1)</summary>
+
+- [**scheduling-kit**](https://github.com/tinyland-inc/scheduling-kit) — Backend-agnostic scheduling system with Acuity, CalCom, and homegrown adapters *(TypeScript · 1 ★ · 1 week ago)*
+
+</details>
+
+<details>
+<summary><strong>tinyland-inc / Infrastructure & DevOps</strong> (2)</summary>
+
+- [**bazel-registry**](https://github.com/tinyland-inc/bazel-registry) — Bazel Central Registry for @tummycrypt packages *(Starlark · 1 week ago)*
+- [**betterkvm**](https://github.com/tinyland-inc/betterkvm) — The converged multiarch KVM for Tinyland NoneX86 contributions *(Python · 1 ★ · 3 weeks ago)*
+
+</details>
+
+<details>
+<summary><strong>tinyland-inc / Hardware & Maker</strong> (2)</summary>
+
+- [**moonlight**](https://github.com/tinyland-inc/moonlight) — Tinyland fork of moonlight-stream/moonlight-qt (certificate-only pairing mode; Rocky RPM + signed... *(C++ · Jul 2026)*
+- [**sunshine**](https://github.com/tinyland-inc/sunshine) — Tinyland fork of LizardByte/Sunshine (CertOnlyAuth mesh pairing; Rocky RPM + notarized macOS buil... *(C++ · Jul 2026)*
+
+</details>
+
+<details>
+<summary><strong>tinyland-inc / Web & Apps</strong> (4)</summary>
+
+- [**scheduling-bridge.tinyland.dev**](https://github.com/tinyland-inc/scheduling-bridge.tinyland.dev) — Brand site for scheduling-bridge — monadic booking middleware for hostile calendar stacks (brand ... *(Svelte · yesterday)*
+- [**linear-gsuite**](https://github.com/tinyland-inc/linear-gsuite) — minimal Linear and Google Workspace automation surface for calenderable actions *(TypeScript · 1 week ago)*
+- [**tinyland-auth-redis**](https://github.com/tinyland-inc/tinyland-auth-redis) — Redis storage adapter for @tummycrypt/tinyland-auth (Upstash) *(TypeScript · 1 week ago)*
+- [**tinyland-auth-pg**](https://github.com/tinyland-inc/tinyland-auth-pg) — PostgreSQL storage adapter for @tummycrypt/tinyland-auth (Neon + Drizzle) *(TypeScript · 1 week ago)*
+
+</details>
+
+<details>
+<summary><strong>tinyland-inc / Other</strong> (2)</summary>
+
+- [**ci-templates**](https://github.com/tinyland-inc/ci-templates) — Reusable GitHub Actions composite actions for Nix, Attic cache, and CI/CD *(Ruby · 1 week ago)*
+- [**prompt-pulse-go-archive**](https://github.com/tinyland-inc/prompt-pulse-go-archive) — ARCHIVED: retired Go static shell dashboard; Lab delivery removed by TIN-3350. Historical code on... *(Go · Aug 2026)*
+
+</details>
+
+*...and [53 more](https://github.com/Jesssullivan?tab=repositories&type=source)*
+*Last updated: 2026-09-19 06:29 UTC*
+<!--END_SECTION:repos-->
+
+<!--START_SECTION:foss-->
+<details>
+<summary><strong>FOSS Contributions</strong> (23)</summary>
+
+- [**keepassxreboot/keepassxc**](https://github.com/keepassxreboot/keepassxc) — KeePassXC is a cross-platform community-driven port of the Windows applicatio... *(C++)*
+- [**charmbracelet/crush**](https://github.com/charmbracelet/crush) — Glamourous agentic coding for all 💘 *(Go)*
+- [**manaflow-ai/cmux**](https://github.com/manaflow-ai/cmux) — Open source Ghostty-based macOS terminal with vertical tabs and notifications... *(Swift)*
+- [**NixOS/nixpkgs**](https://github.com/NixOS/nixpkgs) — Nix Packages collection & NixOS *(Nix)*
+- [**tidyverse/ggplot2**](https://github.com/tidyverse/ggplot2) — An implementation of the Grammar of Graphics in R *(R)*
+- [**diku-dk/futhark**](https://github.com/diku-dk/futhark) — :boom::computer::boom: A data-parallel functional programming language *(Haskell)*
+- [**ciscoheat/sveltekit-superforms**](https://github.com/ciscoheat/sveltekit-superforms) — Making SvelteKit forms a pleasure to use! *(TypeScript)*
+- [**rspamd/rspamd**](https://github.com/rspamd/rspamd) — Rapid spam filtering system. *(C)*
+- [**apache/solr**](https://github.com/apache/solr) — Apache Solr open-source search software *(Java)*
+- [**liqotech/liqo**](https://github.com/liqotech/liqo) — Enable dynamic and seamless Kubernetes multi-cluster topologies *(Go)*
+- [**shikijs/textmate-grammars-themes**](https://github.com/shikijs/textmate-grammars-themes) — Collection of TextMate grammars and themes in JSON *(JavaScript)*
+- [**numtide/nix-vm-test**](https://github.com/numtide/nix-vm-test) — Re-use the NixOS VM test infrastructure to test Ubuntu, Debian, and Fedora ma... *(Nix)*
+- [**charles-river-analytics/Scruff.jl**](https://github.com/charles-river-analytics/Scruff.jl) — Scruff.jl *(Julia)*
+- [**chapel-lang/mason-registry**](https://github.com/chapel-lang/mason-registry) — Package registry for mason, Chapel's package manager *(Shell)*
+- [**manaflow-ai/bonsplit**](https://github.com/manaflow-ai/bonsplit) — Bonsplit is a custom tab bar and layout split library for macOS apps. Out of ... *(Swift)*
+- [**DSA-Woodshed/.github**](https://github.com/DSA-Woodshed/.github) — Org profile for The DSA Woodshed
+- [**DSA-Woodshed/dsa-woodshed-infra**](https://github.com/DSA-Woodshed/dsa-woodshed-infra) — Reserved implementation overlay for The DSA Woodshed's remote-everything setup
+- [**DSA-Woodshed/dsa-woodshed-track-cpp**](https://github.com/DSA-Woodshed/dsa-woodshed-track-cpp) — Reserved track template for The DSA Woodshed (C++: memory layout, cache behav...
+- [**DSA-Woodshed/dsa-woodshed-track-r**](https://github.com/DSA-Woodshed/dsa-woodshed-track-r) — Reserved track template for The DSA Woodshed (R: array and matrix fluency wit...
+- [**DSA-Woodshed/dsa-woodshed-track-ts**](https://github.com/DSA-Woodshed/dsa-woodshed-track-ts) — Reserved track template for The DSA Woodshed (TypeScript/React: UX reasoning ...
+- [**Great-Falls-Tool-Bus/.github**](https://github.com/Great-Falls-Tool-Bus/.github) — Great Falls Tool Bus org profile
+- [**Great-Falls-Tool-Bus/cad**](https://github.com/Great-Falls-Tool-Bus/cad) — GFTB shelving and related CAD drawings *(TeX)*
+- [**Great-Falls-Tool-Bus/gftb-site**](https://github.com/Great-Falls-Tool-Bus/gftb-site) — Great Falls Tool Bus apex site for Lewiston-Auburn, Maine. *(TypeScript)*
+
+</details>
+<!--END_SECTION:foss-->
+
+---
+<table>
+<tr>
+<td align="center" width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=Jesssullivan&theme=radical&hide_border=true" />
+  <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=Jesssullivan&theme=default&hide_border=true" />
+  <img alt="GitHub Streak" src="https://streak-stats.demolab.com/?user=Jesssullivan&theme=dark&hide_border=true" width="100%" />
+</picture>
+
+</td>
+<td align="center" width="50%">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-activity-graph.vercel.app/graph?username=Jesssullivan&theme=react-dark&hide_border=true&area=true" />
+  <source media="(prefers-color-scheme: light)" srcset="https://github-readme-activity-graph.vercel.app/graph?username=Jesssullivan&theme=minimal&hide_border=true&area=true" />
+  <img alt="Activity Graph" src="https://github-readme-activity-graph.vercel.app/graph?username=Jesssullivan&theme=react-dark&hide_border=true&area=true" width="100%" />
+</picture>
+
+</td>
+</tr>
+</table>
+
+*This README is updated daily by a [GitHub Action](.github/workflows/update-readme.yml).*

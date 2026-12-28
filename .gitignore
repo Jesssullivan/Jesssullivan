@@ -1,2 +1,3 @@
-# What a build leaves behind.
-/result*
+.venv/
+__pycache__/
+*.pyc
