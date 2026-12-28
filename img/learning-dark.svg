@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="88" viewBox="0 0 840 88" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
-<title>Learning</title>
-<desc>Learning = internet × (time + standards × Ambition) / Difficulty</desc>
-<rect x="0" y="0" width="840" height="88" fill="#0d1117"/>
-<text x="172" y="50" font-size="16" font-weight="700" fill="#d4d9ec" textLength="96" lengthAdjust="spacing">Learning =</text>
-<text x="476" y="38" font-size="16" text-anchor="middle" fill="#d4d9ec" textLength="384" lengthAdjust="spacing">internet × (time + standards × Ambition)</text>
-<rect x="284" y="45" width="384" height="2" fill="#aabed9"/>
-<text x="476" y="66" font-size="16" text-anchor="middle" fill="#d4d9ec" textLength="96" lengthAdjust="spacing">Difficulty</text>
-</svg>
