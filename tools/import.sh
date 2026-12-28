@@ -1,24 +1,36 @@
 # shellcheck shell=bash
 # Reads each public address that the data cites, and tests the data against it. If every test holds, it writes
-# the date into data/profile.json, and each address with its sha256 and that date into data/sources.json.
-# On a difference it lists each one and writes nothing. It never writes the page: `just write` does that.
+# the date into data/profile.json. On a difference it lists each one and writes nothing. It never writes the page:
+# `just write` does that.
 # Usage: just import, in this repository's folder. It is the one step that reads the network, and it needs no token.
 today=$(date +%F)
 data=data/profile.json
 [ -f "$data" ] || { echo "error: run this in the repository's folder" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+mkdir "$work/read"
 broken=0
 differs() { echo "differs: $*" >&2; broken=1; }
 
-# fetch ADDRESS: puts it into a file, notes its hash and prints the file's name. It asks for each address once.
+# host_of ADDRESS: its host.
+host_of() {
+  local rest=${1#*://}
+  echo "${rest%%[/?#]*}"
+}
+
+# fetch ADDRESS: puts it into a file and prints the file's name. It asks for each address once. An answer from
+# another host is refused, because a page that asks for a sign-in answers too.
 fetch() {
-  local file
-  file=$work/$(sha256sum <<< "$1" | cut -c1-16)
+  local file last
+  file=$work/read/$(sha256sum <<< "$1" | cut -c1-16)
   if [ ! -e "$file" ]; then
-    curl --fail --silent --show-error --location --max-time 60 --retry 2 --output "$file" "$1" || return 1
-    jq -n --arg url "$1" --arg sha256 "$(sha256sum "$file" | cut -c1-64)" --arg read "$today" \
-      '{url: $url, sha256: $sha256, read: $read}' >> "$work/sources"
+    last=$(curl --fail --silent --show-error --location --max-time 60 --retry 2 --output "$work/answer" \
+      --write-out '%{url_effective}' "$1") || return 1
+    if [ "$(host_of "$last")" != "$(host_of "$1")" ]; then
+      echo "$1 leads to $(host_of "$last")" >&2
+      return 1
+    fi
+    mv "$work/answer" "$file"
   fi
   echo "$file"
 }
@@ -31,7 +43,7 @@ text_of() {
 
 # Every address that the page links or a row names answers.
 while read -r url; do
-  fetch "$url" > "$work/file" || differs "$url does not answer"
+  fetch "$url" > "$work/file" || differs "$url does not answer itself"
 done < <(jq -r '[(.links[].url | select(startswith("https://"))), (.. | .by? // empty | .[]? | sub("#.*"; ""))] | unique[]' "$data")
 
 # A line that is given word for word is on its page. A repository's own line is its description.
@@ -73,10 +85,8 @@ jq --arg today "$today" '
   | (.sentences[] | select(.kind == "verbatim")).seen = $today
   | .projects[].seen = $today
   | .upstream[].seen = $today' "$data" > "$work/profile.json"
-jq -s 'sort_by(.url)' "$work/sources" > "$work/sources.json"
 cp "$work/profile.json" "$data"
-cp "$work/sources.json" data/sources.json
-echo "every row holds: $(jq length data/sources.json) addresses read on $today"
+echo "every row holds: $(find "$work/read" -type f | wc -l) addresses read on $today"
 
 # A newer pull request that a project of others merged is only listed. Whether the page shows it is a person's choice.
 newest=$(jq -r '[.upstream[].merged] | max' "$data")

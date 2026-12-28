@@ -124,7 +124,7 @@
         default = page;
         import = pkgs.writeShellApplication {
           name = "import";
-          runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.gnugrep pkgs.jq ];
+          runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.findutils pkgs.gnugrep pkgs.gnused pkgs.jq ];
           text = builtins.readFile ./tools/import.sh;
         };
       };

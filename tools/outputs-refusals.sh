@@ -27,6 +27,10 @@ refused "a second mail address" "a mail address other than" append README.md 'so
 refused "a phone number" "a phone number" append README.md '555-555-0100'
 refused "an em dash" "an em dash or an en dash" append README.md 'one \xe2\x80\x94 two'
 refused "an image from another host" "loads an image from another host" append README.md '<img src="https://example.com/x.svg">'
+refused "a Markdown image" "holds a Markdown image" append README.md '![xoxd.ai](https://xoxd.ai/)'
+refused "an image in single quotes" "in another form" append README.md "<img src='https://example.com/x.svg'>"
+refused "an image with no quotes" "in another form" append README.md '<img SRC=https://example.com/x.svg>'
+refused "an image with a space before its address" "in another form" append README.md '<img src ="https://example.com/x.svg">'
 refused "an image that is not here" "which is not here" append README.md '<img src="img/none.svg">'
 refused "a figure that is not XML" "is not XML" append img/work-light.svg '<svg>'
 refused "a figure with a script" "holds <script" sed -i 's|</svg>|<script/></svg>|' img/work-light.svg

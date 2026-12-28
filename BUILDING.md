@@ -28,11 +28,11 @@ The first build runs all four and takes about two hours. After that, a change to
 
 | Test | What fails it |
 |---|---|
-| `page` | AnTT finds that the page is not the one that `page/specs/Lib.antt` describes, or that its links are not the data's |
+| `page` | The page is not the one that `page/specs/Lib.antt` describes for `segments.json`, its links are not that file's in order or an address is not in the data. AnTT finds the first two and `jq` the third |
 | `committed` | A committed page, segment list or figure differs from the build by a byte |
 | `proof-refusals` | AnTT accepts a page with an added link, a spec that writes a link or an address that the data lacks |
 | `refusals` | The program accepts data that breaks a rule, or writes a file when it stops |
-| `outputs` | A figure loads something or has no matching dark form, the page loads an image from another host, or a dash, a phone number or a second mail address is in an output |
+| `outputs` | A figure loads something or has no matching dark form, an image on the page is not a file here, or a dash, a phone number or a second mail address is in an output |
 | `twin` | The same logic compiled by `rustc`, which checks borrows and overflow, writes other bytes |
 | `scripts` | `shellcheck` or `actionlint` finds a fault |
 
@@ -40,7 +40,7 @@ The program's own source is not proved. That needs Rattle's full compiler, which
 
 ## Data
 
-`just import` reads each address that the data cites and tests the data against it. It then writes the date and each address's hash. It reads the network, so it is no part of the build. No schedule runs it.
+`just import` reads each address that the data cites and tests the data against it. An address that leads to another host fails, because a sign-in page answers too. It then writes the date. It reads the network, so it is no part of the build. No schedule runs it.
 
 ## Workflow
 
