@@ -44,7 +44,9 @@ The program's own source is not proved. That needs Rattle's full compiler, which
 
 ## Workflow
 
-`.github/workflows/verify.yml` runs `nix flake check` and writes nothing. It uses no runner of GitHub's own. It is skipped until the repository variable `GF_LANE` names a lane, and that lane has to allow the Nix sandbox.
+`.github/workflows/verify.yml` runs `nix flake check` on each push and writes nothing. It uses no runner of GitHub's own, and it is skipped until the repository variable `GF_LANE` names a lane. The workflow installs nothing, so that lane has to have Nix with flakes and allow the Nix sandbox.
+
+A pull request from a fork can bring a workflow of its own, which this file cannot stop. Before `GF_LANE` is set, set the repository's approval for fork pull requests to all outside contributors.
 
 ## Licences
 
