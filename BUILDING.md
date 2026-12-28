@@ -54,4 +54,4 @@ A pull request from a fork can bring a workflow of its own, which this file cann
 |---|---|
 | The six colours in `data/palette.json` | From [the xoxd.ai brand kit](https://xoxd.ai/brand). No mark, wordmark, crest or font file of the kit is used here |
 | Rattle, whose library is compiled into the program | Apache License 2.0, copyright 2026 Anthropic PBC. Its source is fetched by hash and is not in this repository |
-| `img/heron.png` | The photo that was `header_image.png` here. No licence is given for it |
+| `img/heron.png` | The photograph is Jess Sullivan's own. She has stated no licence for it |

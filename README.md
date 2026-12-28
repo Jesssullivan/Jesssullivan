@@ -54,6 +54,7 @@ Pull requests merged into other projects.
 | caddyserver/xcaddy | [#238](https://github.com/caddyserver/xcaddy/pull/238) | 2025-05-05 |
 | chapel-lang/mason-registry | [#77](https://github.com/chapel-lang/mason-registry/pull/77) | 2026-01-16 |
 | ciscoheat/sveltekit-superforms | [#678](https://github.com/ciscoheat/sveltekit-superforms/pull/678) | 2026-02-22 |
+| DeterminateSystems/nix-src | [#650](https://github.com/DeterminateSystems/nix-src/pull/650) | 2026-10-02 |
 | diku-dk/futhark | [#2365](https://github.com/diku-dk/futhark/pull/2365) | 2026-02-10 |
 | ggml-org/llama.cpp | [#29283](https://github.com/ggml-org/llama.cpp/pull/29283) | 2026-09-25 |
 | indutny/fft.js | [#13](https://github.com/indutny/fft.js/pull/13) | 2021-01-11 |
@@ -62,7 +63,10 @@ Pull requests merged into other projects.
 | laurent22/joplin | [#3570](https://github.com/laurent22/joplin/pull/3570) | 2020-08-02 |
 | manaflow-ai/cmux | [#1877](https://github.com/manaflow-ai/cmux/pull/1877) | 2026-03-21 |
 | NixOS/nixpkgs | [#516711](https://github.com/NixOS/nixpkgs/pull/516711) | 2026-06-04 |
+| NixOS/nixpkgs | [#566995](https://github.com/NixOS/nixpkgs/pull/566995) | 2026-09-28 |
+| NousResearch/hermes-agent | [#143964](https://github.com/NousResearch/hermes-agent/pull/143964) | 2026-10-25 |
 | numtide/nix-vm-test | [#172](https://github.com/numtide/nix-vm-test/pull/172) | 2026-04-22 |
+| Plan-Vert/open-letter | [#191](https://github.com/Plan-Vert/open-letter/pull/191) | 2026-10-05 |
 | rspamd/rspamd | [#5923](https://github.com/rspamd/rspamd/pull/5923) | 2026-03-09 |
 | shikijs/textmate-grammars-themes | [#203](https://github.com/shikijs/textmate-grammars-themes/pull/203) | 2026-05-19 |
 
