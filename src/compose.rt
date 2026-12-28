@@ -5,8 +5,6 @@ use alloc::vec::Vec;
 use page::Segment;
 
 use crate::fig_learning;
-use crate::fig_upstream;
-use crate::fig_work;
 use crate::model;
 use crate::model::{Link, Profile};
 use crate::text;
@@ -158,7 +156,7 @@ impl<'a> Composer<'a> {
         self.text(b"\n\n");
     }
 
-    /// A figure in its two colour schemes, with all that it shows as its alt text.
+    /// A figure in its two colour schemes. Its alt text says where the page gives what it draws.
     fn figure(&mut self, name: &[u8], description: &[u8]) {
         self.flush();
         let mut alt = Vec::new();
@@ -193,17 +191,18 @@ impl<'a> Composer<'a> {
         self.text(profile.name.as_slice());
         self.text(b"\n\n");
         self.text(profile.pronouns.as_slice());
-        self.text(b". ");
-        self.paragraph(b"top", b"t2")?;
+        self.text(b"\n\n");
         self.paragraph(b"top", b"t3")?;
         self.paragraph(b"top", b"t4 t5 t6")?;
-        self.paragraph(b"top", b"t7 t8")
+        self.paragraph(b"top", b"t7 t8")?;
+        self.figure(b"learning", fig_learning::describe(profile).as_slice());
+        Some(())
     }
 
     fn work(&mut self) -> Option<()> {
         let profile = self.profile;
         self.heading(b"Work");
-        self.figure(b"work", fig_work::describe(profile).as_slice());
+        self.figure(b"work", b"Work by year. The table below holds each row.");
         self.text(b"| What | Role | Where | Years |\n|---|---|---|---|\n");
         for role in profile.roles.as_slice() {
             self.cell(role.name.as_slice());
@@ -239,7 +238,7 @@ impl<'a> Composer<'a> {
         let profile = self.profile;
         self.heading(b"Upstream");
         self.paragraph(b"upstream", b"u1")?;
-        self.figure(b"upstream", fig_upstream::describe(profile).as_slice());
+        self.figure(b"upstream", b"Pull requests merged into other projects, by day. The table below holds each row.");
         self.text(b"| Project | Pull request | Merged |\n|---|---|---|\n");
         for merge in profile.upstream.as_slice() {
             if merge.is_shown {
@@ -273,18 +272,13 @@ impl<'a> Composer<'a> {
         self.link_by_id(b"xoxd-github")?;
         self.text(b"\n- ");
         self.link_by_id(b"gftb")?;
-        self.text(b"\n- ");
-        self.link_by_id(b"darkmap")?;
-        self.text(b". ");
-        self.paragraph(b"xoxd", b"x5")
+        self.text(b"\n\n");
+        Some(())
     }
 
     fn contact(&mut self) -> Option<()> {
-        let profile = self.profile;
         self.heading(b"Contact");
-        self.paragraph(b"contact", b"k1 k2")?;
-        self.figure(b"learning", fig_learning::describe(profile).as_slice());
-        Some(())
+        self.paragraph(b"contact", b"k1 k2")
     }
 
     fn build(&mut self) -> Option<()> {

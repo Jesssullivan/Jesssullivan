@@ -8,6 +8,8 @@ program=$(realpath "$1")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 count=0
+# One sentence that is given word for word.
+greeting='(.sentences[] | select(.id == "t3"))'
 
 # expect STATUS WHAT FILTER: the profile data through that jq filter.
 expect() {
@@ -43,9 +45,9 @@ expect 3 "a sentence with no place in the layout" '.sentences += [.sentences[0] 
 expect 3 "a sentence that the layout names and the data lacks" '.sentences |= map(select(.id != "w6"))'
 expect 4 "a label with a closing bracket" '.links[0].label = "a]b"'
 expect 4 "an address with a space" '.links[0].url = "https://xoxd.ai/a b"'
-expect 4 "a sentence with a closing bracket" '.sentences[1].text = "Nice ] to meet you"'
-expect 5 "a sentence that names a link the data lacks" '.sentences[0].text = "See {nowhere}."'
-expect 6 "a sentence with an em dash" '.sentences[1].text = "Nice \u2014 to meet you"'
+expect 4 "a sentence with a closing bracket" "$greeting"'.text = "Nice ] to meet you"'
+expect 5 "a sentence that names a link the data lacks" "$greeting"'.text = "See {nowhere}."'
+expect 6 "a sentence with an em dash" "$greeting"'.text = "Nice \u2014 to meet you"'
 expect 6 "a role with an en dash" '.roles[0].role = "First \u2013 fellow"'
 expect 7 "a short name that is too long for its slot" '.roles[0].short = "A name of thirty characters ..."'
 expect 8 "a day that no month has" '.upstream[0].merged = "2026-02-30"'
@@ -53,7 +55,7 @@ expect 8 "a day past the axis" '.upstream[0].merged = "2029-01-01"'
 expect 8 "a role that starts before the axis" '.roles[0].from = 2016'
 expect 9 "merged pull requests out of order" '.upstream |= [.[1], .[0]] + .[2:]'
 expect 9 "a merged pull request twice" '.upstream |= [.[0]] + .'
-expect 10 "a sentence given word for word with no seen date" '.sentences[1].seen = null'
+expect 10 "a sentence given word for word with no seen date" "$greeting"'.seen = null'
 expect 10 "a project line with no seen date" '.projects[0].seen = null'
 
 folder=$work/true

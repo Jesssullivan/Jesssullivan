@@ -72,7 +72,8 @@ pub fn draw(profile: &Profile, days: &Days, tone: &Tone) -> Option<Vec<u8>> {
     let merged = days.merges.as_slice();
     let bottom = FIRST + PITCH * shown(rows);
     let mut drawing = Drawing::new(1200, bottom + 52, b"Upstream", describe(profile).as_slice());
-    axis::draw(&mut drawing, tone, 20, bottom)?;
+    let captions = Vec::new();
+    axis::draw(&mut drawing, tone, 20, bottom, captions.as_slice())?;
     let mut base = FIRST;
     let mut row = 0;
     while row < rows.len() {

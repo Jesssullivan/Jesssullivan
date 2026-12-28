@@ -36,6 +36,11 @@ pub fn count(text: &[u8]) -> usize {
     characters
 }
 
+/// How wide a label of that size is drawn: three fifths of its size for each character.
+pub fn width(text: &[u8], size: usize) -> usize {
+    count(text) * size * 3 / 5
+}
+
 /// Whether a label of that size stays in a slot of that width. A character is taken as 62 hundredths of its size
 /// wide, which is wider than each of the figure's typefaces draws it.
 pub fn fits(text: &[u8], size: usize, slot: usize) -> bool {

@@ -22,13 +22,34 @@ pub fn x_of(day: usize) -> Option<usize> {
     Some(LEFT + (RIGHT - LEFT) * day / DAYS)
 }
 
+/// The room that a caption takes: from the first year to `right`, and from `top` to `bottom`.
+#[derive(Drop)]
+pub struct Caption {
+    pub right: usize,
+    pub top: usize,
+    pub bottom: usize,
+}
+
+/// A line at `x` from `top` to `bottom`. It stops above each caption that it would cross, and goes on below it.
+/// The captions are in order from the top.
+fn rule(drawing: &mut Drawing, x: usize, top: usize, bottom: usize, captions: &[Caption], ink: &[u8]) {
+    let mut start = top;
+    for caption in captions {
+        if x <= caption.right {
+            drawing.line(x, start, x, caption.top, ink, 18);
+            start = caption.bottom;
+        }
+    }
+    drawing.line(x, start, x, bottom, ink, 18);
+}
+
 /// A line for each year from `top` to `bottom`, the axis along `bottom`, and each year's number below it.
-pub fn draw(drawing: &mut Drawing, tone: &Tone, top: usize, bottom: usize) -> Option<()> {
+pub fn draw(drawing: &mut Drawing, tone: &Tone, top: usize, bottom: usize, captions: &[Caption]) -> Option<()> {
     let ink = tone.ink.as_slice();
     let mut year = dates::FIRST_YEAR;
     while year <= dates::LAST_YEAR {
         let x = x_of(dates::year_start(year)?)?;
-        drawing.line(x, top, x, bottom, ink, 18);
+        rule(drawing, x, top, bottom, captions, ink);
         let mut number = Vec::new();
         text::push_number(&mut number, year);
         let place = svg::Place { x, y: bottom + 28, size: 18, weight: 400, anchor: svg::MIDDLE, slot: 60 };

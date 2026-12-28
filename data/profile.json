@@ -61,12 +61,6 @@
       "seen": "2026-12-27"
     },
     {
-      "id": "darkmap",
-      "label": "darkmap",
-      "url": "https://darkmap.xoxd.ai/",
-      "seen": "2026-12-27"
-    },
-    {
       "id": "mail",
       "label": "jess@xoxd.ai",
       "url": "mailto:jess@xoxd.ai",
@@ -93,16 +87,6 @@
   ],
   "sentences": [
     {
-      "id": "t2",
-      "section": "top",
-      "text": "Principal Engineer, Founder and Chief Scientist of xoxd.ai.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/"
-      ],
-      "seen": null
-    },
-    {
       "id": "t3",
       "section": "top",
       "text": "Nice to meet you! ^w^",
@@ -115,7 +99,7 @@
     {
       "id": "t4",
       "section": "top",
-      "text": "Jess is the Principal Engineer, chief scientist and chief technology officer of xoxd.ai, in Lewiston, Maine.",
+      "text": "Jess is Founder, Principal Engineer, chief scientist and chief technology officer of xoxd.ai, in Lewiston, Maine.",
       "kind": "restates",
       "by": [
         "https://xoxd.ai/people/",
@@ -227,7 +211,7 @@
     {
       "id": "w7",
       "section": "work",
-      "text": "Past clients for GIS, survey and lidar work include New Hampshire towns, regional commissions, nonprofits, medical and police departments and the National Park Service.",
+      "text": "Past clients for GIS, survey and lidar work include New Hampshire towns, regional commissions and nonprofits. They also include medical and police departments and the National Park Service.",
       "kind": "restates",
       "by": [
         "https://xoxd.ai/people/"
@@ -318,16 +302,6 @@
       "seen": null
     },
     {
-      "id": "x5",
-      "section": "xoxd",
-      "text": "Public dark-sky planning map for astronomy, field sensing, cycling, hiking and low-light logistics.",
-      "kind": "verbatim",
-      "by": [
-        "https://xoxd.ai/"
-      ],
-      "seen": "2026-12-27"
-    },
-    {
       "id": "k1",
       "section": "contact",
       "text": "Write to {mail}.",
@@ -371,7 +345,7 @@
     {
       "id": "b3",
       "section": "build",
-      "text": "Nothing on this page loads from another host.",
+      "text": "Every picture on this page is a file in this repository.",
       "kind": "own",
       "by": [
         "https://github.com/Jesssullivan/Jesssullivan"
@@ -554,14 +528,6 @@
         "https://xoxd.ai/llms.txt"
       ],
       "seen": "2026-12-27"
-    },
-    {
-      "repository": "Jesssullivan/gnucashr",
-      "line": "A high performance accounting and financial modeling R package and MCP tool surface for GNUCash, for people and robots",
-      "by": [
-        "https://github.com/Jesssullivan/gnucashr"
-      ],
-      "seen": "2026-12-27"
     }
   ],
   "upstream": [
@@ -674,8 +640,12 @@
   },
   "checks": [
     {
-      "claim": "Every Markdown link on the page comes from the data file, in order, with no others.",
+      "claim": "The page's Markdown links are the links that the program listed, in order, with no others.",
       "how": "A proof in AnTT, checked against the built page on each build."
+    },
+    {
+      "claim": "Each of those addresses is in the data file.",
+      "how": "A test on each build."
     },
     {
       "claim": "The committed page and figures equal what the build writes.",

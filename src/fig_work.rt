@@ -3,10 +3,12 @@
 use alloc::vec::Vec;
 
 use crate::axis;
+use crate::axis::Caption;
 use crate::model;
 use crate::model::{Days, Mark, Profile, Role, Tone};
 use crate::svg;
 use crate::svg::Drawing;
+use crate::text;
 
 /// The first row's base line, and the distance from one row to the next.
 const FIRST: usize = 72;
@@ -14,6 +16,9 @@ const PITCH: usize = 60;
 /// A bar's height. Its top is 13 above the base line, so it stands as tall as the name's capitals.
 const BAR: usize = 14;
 const RISE: usize = 13;
+/// A detail line's size, and its base line below the row's.
+const DETAIL: usize = 18;
+const FALL: usize = 26;
 /// The names end here, and start no further left than the margin.
 const NAMES_END: usize = 340;
 const MARGIN: usize = 40;
@@ -30,6 +35,18 @@ pub fn describe(profile: &Profile) -> Vec<u8> {
         text.push(b'.');
     }
     text
+}
+
+/// The room that each detail line takes, with a little left free around it.
+fn captions(roles: &[Role]) -> Vec<Caption> {
+    let mut captions = Vec::new();
+    let mut base = FIRST;
+    for role in roles {
+        let width = text::width(model::detail(role).as_slice(), DETAIL);
+        captions.push(Caption { right: axis::LEFT + width + 6, top: base + FALL - 18, bottom: base + FALL + 8 });
+        base += PITCH;
+    }
+    captions
 }
 
 /// How many marks come before this one when they fade in: those that start earlier, and those above it that
@@ -76,8 +93,8 @@ fn draw_mark(drawing: &mut Drawing, mark: &Mark, base: usize, colour: &[u8], ste
 fn draw_row(drawing: &mut Drawing, role: &Role, base: usize, tone: &Tone) {
     let name = svg::Place { x: NAMES_END, y: base, size: 20, weight: 600, anchor: svg::END, slot: NAMES_END - MARGIN };
     drawing.label(&name, tone.name.as_slice(), role.short.as_slice());
-    let detail =
-        svg::Place { x: axis::LEFT, y: base + 26, size: 18, weight: 400, anchor: svg::START, slot: axis::RIGHT - axis::LEFT };
+    let slot = axis::RIGHT - axis::LEFT;
+    let detail = svg::Place { x: axis::LEFT, y: base + FALL, size: DETAIL, weight: 400, anchor: svg::START, slot };
     drawing.label(&detail, tone.ink.as_slice(), model::detail(role).as_slice());
 }
 
@@ -87,7 +104,7 @@ pub fn draw(profile: &Profile, days: &Days, tone: &Tone) -> Option<Vec<u8>> {
     let marks = days.roles.as_slice();
     let bottom = FIRST + PITCH * roles.len();
     let mut drawing = Drawing::new(1200, bottom + 88, b"Work", describe(profile).as_slice());
-    axis::draw(&mut drawing, tone, 40, bottom)?;
+    axis::draw(&mut drawing, tone, 40, bottom, captions(roles).as_slice())?;
     let mut row = 0;
     while row < roles.len() {
         let base = FIRST + PITCH * row;
