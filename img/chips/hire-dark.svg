@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="195" height="24" viewBox="0 0 195 24" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<title>Hire me: I have budget</title>
+<desc>Hire me: I have budget</desc>
+<rect x="0" y="0" width="195" height="24" rx="12" fill="#0d1117"/>
+<path d="M77 1h106a11 11 0 0 1 0 22h-106Z" fill="#5f8c25" fill-opacity=".22"/>
+<text x="85" y="16" font-size="12" fill="#d4d9ec" textLength="93.6" lengthAdjust="spacing">I have budget</text>
+<rect x="0.5" y="0.5" width="194" height="23" rx="11.5" fill="none" stroke="#5f8c25" stroke-width="1"/>
+<circle cx="12" cy="12" r="3" fill="#5f8c25"/>
+<text x="20" y="16" font-size="12" font-weight="700" fill="#d4d9ec" textLength="50.4" lengthAdjust="spacing">Hire me</text>
+</svg>

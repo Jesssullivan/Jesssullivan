@@ -1,19 +1,16 @@
 {
-  "name": {
-    "light": "#5e1a30",
-    "dark": "#bd8494",
-    "token": "primary-800 and primary-300"
+  "roles": {
+    "ground": { "light": "#ffffff", "dark": "#0d1117", "from": "The page's own colours on GitHub" },
+    "ink": { "light": "#20354a", "dark": "#d4d9ec", "at": { "light": [289, 175], "dark": [268, 104] } },
+    "soft": { "light": "#647893", "dark": "#8b9bb2", "at": { "light": [284, 187], "dark": [311, 94] } },
+    "mark": { "light": "#43586d", "dark": "#aabed9", "at": { "light": [287, 178], "dark": [339, 95] } },
+    "second": { "light": "#846350", "dark": "#f3c8a6", "at": { "light": [488, 44], "dark": [629, 14] } },
+    "third": { "light": "#476332", "dark": "#5f8c25", "at": { "light": [158, 115], "dark": [201, 206] } },
+    "fourth": { "light": "#95455c", "dark": "#b8687e", "token": "primary-500 and primary-400" },
+    "now": { "light": "#a37a20", "dark": "#fec864", "at": { "light": [637, 210], "dark": [616, 16] } }
   },
-  "mark": {
-    "light": "#95455c",
-    "dark": "#b8687e",
-    "token": "primary-500 and primary-400"
-  },
-  "ink": {
-    "light": "#0e0a0b",
-    "dark": "#faf5f7",
-    "token": "surface-950 and surface-50"
-  },
+  "glow": { "light": "0.11", "dark": "0.42" },
+  "photo": "img/heron.png",
   "by": [
     "https://xoxd.ai/brand/palette/palette.json"
   ]

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "kit": "kit/src",
+  "home": "https://github.com/Jesssullivan/Jesssullivan",
+  "files": [
+    {
+      "path": "cert.rt",
+      "sha256": "d063f5096aadff30794daa29d48c50a6ccbd9df9d53bc85b786a88641acb2835"
+    },
+    {
+      "path": "dates.rt",
+      "sha256": "5f4b72f5c606226f98e09ac9557b5546eeceab55a0485e6f6066bc44d146ae13"
+    },
+    {
+      "path": "figure.rt",
+      "sha256": "04f5abf264e7eeaaffdda1c0c805833ba8a2ee054557f486187dda9794b51f5e"
+    },
+    {
+      "path": "json.rt",
+      "sha256": "e43fbdff5f1142b521c25855c33cb72a313a77306df7e80d642118a142ace273"
+    },
+    {
+      "path": "lib.rt",
+      "sha256": "7327d81b9a4c06f1e08df0658700a19c040058ca53d03e8ef0a446f6037c7a07"
+    },
+    {
+      "path": "num.rt",
+      "sha256": "a542e8452b8e05eefdf76545767e22013c9fa16928ff96c52c8b541df6975200"
+    },
+    {
+      "path": "palette.rt",
+      "sha256": "baf754c88925f5e5933873f95826f9e11faee2cff08c432cf0484e5b06dec32c"
+    },
+    {
+      "path": "svg.rt",
+      "sha256": "ed0aa8357a084d9839b43317f3ebef270a548531de473468bba35d6aa367313e"
+    },
+    {
+      "path": "text.rt",
+      "sha256": "5e2a63aa79adbb52b820a75edbb1e9c269dce2339d76a27488777a5d9063aea7"
+    }
+  ]
+}

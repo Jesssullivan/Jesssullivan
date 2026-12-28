@@ -1,11 +1,12 @@
-//! The rows of `data/profile.json` and `data/palette.json`, and every rule that they must keep.
-//! No other file states these rules.
+//! The rows of `data/profile.json` and `data/snapshot.json`, and every rule that they must keep.
+//! The first file holds words and choices and changes by review. The second holds what was read on a day.
 
 use alloc::vec::Vec;
 
-use crate::dates;
-use crate::json::Value;
-use crate::text;
+use kit::dates;
+use kit::json::Value;
+use kit::palette;
+use kit::text;
 
 #[derive(Drop)]
 pub struct Link {
@@ -40,6 +41,8 @@ pub struct Role {
     pub role: Vec<u8>,
     pub place: Vec<u8>,
     pub span: Span,
+    /// Whether the row is the firm's own.
+    pub is_firm: bool,
 }
 
 #[derive(Drop)]
@@ -50,51 +53,100 @@ pub struct Project {
 }
 
 #[derive(Drop)]
-pub struct Merge {
-    pub repository: Vec<u8>,
-    pub number: usize,
-    pub merged: Vec<u8>,
-    pub is_shown: bool,
-}
-
-#[derive(Drop)]
 pub struct Check {
     pub claim: Vec<u8>,
     pub how: Vec<u8>,
 }
 
+/// A small labelled picture that can be a link. The value and the address may be empty.
+#[derive(Drop)]
+pub struct Chip {
+    pub id: Vec<u8>,
+    pub group: Vec<u8>,
+    pub label: Vec<u8>,
+    pub value: Vec<u8>,
+    pub hue: usize,
+    pub url: Vec<u8>,
+}
+
+/// Languages that the chart draws with one shape. The last family takes every language that no family names.
+#[derive(Drop)]
+pub struct Family {
+    pub name: Vec<u8>,
+    pub short: Vec<u8>,
+    pub languages: Vec<Vec<u8>>,
+}
+
 #[derive(Drop)]
 pub struct Profile {
-    pub as_of: Vec<u8>,
     pub name: Vec<u8>,
     pub pronouns: Vec<u8>,
+    pub login: Vec<u8>,
     pub photo_path: Vec<u8>,
     pub photo_alt: Vec<u8>,
     pub photo_width: usize,
     pub links: Vec<Link>,
     pub sentences: Vec<Sentence>,
+    pub typing: Vec<Vec<u8>>,
+    pub chips: Vec<Chip>,
+    pub note_heading: Vec<u8>,
+    pub note_bio: Vec<u8>,
+    pub note_role: Vec<u8>,
     pub roles: Vec<Role>,
     pub projects: Vec<Project>,
-    pub upstream: Vec<Merge>,
+    pub families: Vec<Family>,
+    /// The projects of others that the page may name.
+    pub listed: Vec<Vec<u8>>,
     pub left: Vec<u8>,
     pub over: Vec<u8>,
     pub under: Vec<u8>,
     pub checks: Vec<Check>,
 }
 
-/// The three colours of one scheme, each as `#` and six digits.
+/// A public repository of hers that is not a fork. The language may be empty.
 #[derive(Drop)]
-pub struct Tone {
+pub struct Repo {
     pub name: Vec<u8>,
-    pub mark: Vec<u8>,
-    pub ink: Vec<u8>,
+    pub language: Vec<u8>,
+    pub topics: Vec<Vec<u8>>,
+    pub stars: usize,
+    pub pushed: Vec<u8>,
 }
 
 #[derive(Drop)]
-pub struct Palette {
-    pub light: Tone,
-    pub dark: Tone,
+pub struct Merge {
+    pub repository: Vec<u8>,
+    pub number: usize,
+    pub merged: Vec<u8>,
 }
+
+#[derive(Drop)]
+pub struct Post {
+    pub title: Vec<u8>,
+    pub url: Vec<u8>,
+    pub date: Vec<u8>,
+}
+
+/// What was read on one day. `counts` holds a count for each day from `first_day` on.
+#[derive(Drop)]
+pub struct Snapshot {
+    pub as_of: Vec<u8>,
+    pub today: usize,
+    pub repos: Vec<Repo>,
+    pub first_day: usize,
+    pub counts: Vec<usize>,
+    pub merges: Vec<Merge>,
+    pub posts: Vec<Post>,
+}
+
+/// Why a snapshot is refused.
+pub const BAD_FIELD: u8 = 3;
+pub const BAD_DATE: u8 = 8;
+pub const NOT_SORTED: u8 = 9;
+pub const NOT_LISTED: u8 = 20;
+pub const NOT_PUBLIC: u8 = 21;
+pub const NOT_PINNED: u8 = 25;
+pub const NOT_CONSECUTIVE: u8 = 26;
 
 // ---- Reading. `None` means that a field is missing or has the wrong type.
 
@@ -190,6 +242,7 @@ fn role(row: &Value) -> Option<Role> {
         role: text_or_null(row, b"role")?,
         place: text_of(row, b"where")?,
         span: span(row)?,
+        is_firm: row.get(b"firm")?.flag()?,
     })
 }
 
@@ -201,16 +254,6 @@ fn project(row: &Value) -> Option<Project> {
         repository: text_of(row, b"repository")?,
         line: text_of(row, b"line")?,
         seen: text_or_null(row, b"seen")?,
-    })
-}
-
-fn merge(row: &Value) -> Option<Merge> {
-    text_or_null(row, b"seen")?;
-    Some(Merge {
-        repository: text_of(row, b"repository")?,
-        number: row.get(b"number")?.number()?,
-        merged: text_of(row, b"merged")?,
-        is_shown: row.get(b"shown")?.flag()?,
     })
 }
 
@@ -250,14 +293,6 @@ fn projects(data: &Value) -> Option<Vec<Project>> {
     Some(rows)
 }
 
-fn upstream(data: &Value) -> Option<Vec<Merge>> {
-    let mut rows = Vec::new();
-    for row in data.get(b"upstream")?.list()? {
-        rows.push(merge(row)?);
-    }
-    Some(rows)
-}
-
 fn checks(data: &Value) -> Option<Vec<Check>> {
     let mut rows = Vec::new();
     for row in data.get(b"checks")?.list()? {
@@ -266,30 +301,84 @@ fn checks(data: &Value) -> Option<Vec<Check>> {
     Some(rows)
 }
 
+
+fn texts(object: &Value, key: &[u8]) -> Option<Vec<Vec<u8>>> {
+    let mut rows = Vec::new();
+    for row in object.get(key)?.list()? {
+        rows.push(copy(row.text()?));
+    }
+    Some(rows)
+}
+
+fn chip(row: &Value) -> Option<Chip> {
+    if !has_sources(row) {
+        return None;
+    }
+    Some(Chip {
+        id: text_of(row, b"id")?,
+        group: text_of(row, b"group")?,
+        label: text_of(row, b"label")?,
+        value: text_or_null(row, b"value")?,
+        hue: palette::role_of(row.get(b"hue")?.text()?)?,
+        url: text_or_null(row, b"url")?,
+    })
+}
+
+fn chips(data: &Value) -> Option<Vec<Chip>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"chips")?.list()? {
+        rows.push(chip(row)?);
+    }
+    Some(rows)
+}
+
+fn families(data: &Value) -> Option<Vec<Family>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"families")?.list()? {
+        rows.push(Family { name: text_of(row, b"name")?, short: text_of(row, b"short")?, languages: texts(row, b"languages")? });
+    }
+    if rows.len() != 6 {
+        return None;
+    }
+    Some(rows)
+}
+
 /// The rows of `data/profile.json`.
 pub fn profile(data: &Value) -> Option<Profile> {
-    if data.get(b"schema")?.number()? != 1 {
+    if data.get(b"schema")?.number()? != 2 {
         return None;
     }
     let person = data.get(b"person")?;
     let photo = data.get(b"photo")?;
     let equation = data.get(b"equation")?;
-    if !has_sources(person) || !has_sources(photo) || !has_sources(equation) {
+    let typing = data.get(b"typing")?;
+    let note = data.get(b"note")?;
+    let upstream = data.get(b"upstream")?;
+    if !has_sources(person) || !has_sources(photo) || !has_sources(equation) || !has_sources(typing) || !has_sources(note) {
         return None;
     }
     text_of(photo, b"sha256")?;
+    text_of(note, b"bio_sha256")?;
+    text_of(typing, b"seen")?;
+    text_of(note, b"seen")?;
     Some(Profile {
-        as_of: text_of(data, b"as_of")?,
         name: text_of(person, b"name")?,
         pronouns: text_of(person, b"pronouns")?,
+        login: text_of(person, b"login")?,
         photo_path: text_of(photo, b"path")?,
         photo_alt: text_of(photo, b"alt")?,
         photo_width: photo.get(b"width")?.number()?,
         links: links(data)?,
         sentences: sentences(data)?,
+        typing: texts(typing, b"lines")?,
+        chips: chips(data)?,
+        note_heading: text_of(note, b"heading")?,
+        note_bio: text_of(note, b"bio")?,
+        note_role: text_of(note, b"role")?,
         roles: roles(data)?,
         projects: projects(data)?,
-        upstream: upstream(data)?,
+        families: families(data)?,
+        listed: texts(upstream, b"projects")?,
         left: text_of(equation, b"left")?,
         over: text_of(equation, b"over")?,
         under: text_of(equation, b"under")?,
@@ -297,39 +386,167 @@ pub fn profile(data: &Value) -> Option<Profile> {
     })
 }
 
-fn is_hex(colour: &[u8]) -> bool {
-    if colour.len() != 7 || colour[0] != b'#' {
-        return false;
+// ---- The snapshot
+
+fn repo(row: &Value) -> Result<Repo, u8> {
+    let Some(visibility) = row.get(b"visibility") else {
+        return Err(NOT_PUBLIC);
+    };
+    let Some(word) = visibility.text() else {
+        return Err(NOT_PUBLIC);
+    };
+    if !text::is_same(word, b"public") {
+        return Err(NOT_PUBLIC);
     }
-    let mut i = 1;
-    while i < 7 {
-        let byte = colour[i];
-        if !(byte >= b'0' && byte <= b'9') && !(byte >= b'a' && byte <= b'f') {
-            return false;
+    let Some(found) = repo_fields(row) else {
+        return Err(BAD_FIELD);
+    };
+    Ok(found)
+}
+
+fn repo_fields(row: &Value) -> Option<Repo> {
+    Some(Repo {
+        name: text_of(row, b"name")?,
+        language: text_or_null(row, b"language")?,
+        topics: texts(row, b"topics")?,
+        stars: row.get(b"stars")?.number()?,
+        pushed: text_of(row, b"pushed")?,
+    })
+}
+
+fn merge(row: &Value) -> Option<Merge> {
+    Some(Merge { repository: text_of(row, b"repository")?, number: row.get(b"number")?.number()?, merged: text_of(row, b"merged")? })
+}
+
+fn post(row: &Value) -> Option<Post> {
+    Some(Post { title: text_of(row, b"title")?, url: text_of(row, b"url")?, date: text_of(row, b"date")? })
+}
+
+fn has_text(rows: &[Vec<u8>], wanted: &[u8]) -> bool {
+    for row in rows {
+        if text::is_same(row.as_slice(), wanted) {
+            return true;
         }
-        i += 1;
     }
-    true
+    false
 }
 
-fn colour(data: &Value, token: &[u8], scheme: &[u8]) -> Option<Vec<u8>> {
-    let hex = text_of(data.get(token)?, scheme)?;
-    if !is_hex(hex.as_slice()) {
+/// The rows of `data/snapshot.json`, or the exit status of the rule that it breaks. A repository has to be marked
+/// public, the repositories are in order by name, the days follow one another and end on the day of the read, and
+/// each merge is in a project that the profile lists.
+pub fn snapshot(data: &Value, profile: &Profile) -> Result<Snapshot, u8> {
+    let Some(parts) = snapshot_parts(data) else {
+        return Err(BAD_FIELD);
+    };
+    let (as_of, rows, days, merge_rows, post_rows) = parts;
+    let Some(today) = dates::day_of(as_of) else {
+        return Err(BAD_DATE);
+    };
+    let mut repos: Vec<Repo> = Vec::new();
+    for row in rows {
+        let found = match repo(row) {
+            Ok(found) => found,
+            Err(fault) => return Err(fault),
+        };
+        if dates::day_of(found.pushed.as_slice()).is_none() {
+            return Err(BAD_DATE);
+        }
+        if repos.len() > 0 && !text::is_before(repos[repos.len() - 1].name.as_slice(), found.name.as_slice()) {
+            return Err(NOT_SORTED);
+        }
+        repos.push(found);
+    }
+    let mut counts = Vec::new();
+    let mut first_day = 0;
+    for row in days {
+        let Some(date) = row.get(b"date") else {
+            return Err(BAD_FIELD);
+        };
+        let Some(count) = row.get(b"count") else {
+            return Err(BAD_FIELD);
+        };
+        let Some(count) = count.number() else {
+            return Err(BAD_FIELD);
+        };
+        let Some(date) = date.text() else {
+            return Err(BAD_FIELD);
+        };
+        let Some(day) = dates::day_of(date) else {
+            return Err(BAD_DATE);
+        };
+        if counts.len() == 0 {
+            first_day = day;
+        } else if day != first_day + counts.len() {
+            return Err(NOT_CONSECUTIVE);
+        }
+        counts.push(count);
+    }
+    if counts.len() < 364 || counts.len() > 371 || first_day + counts.len() != today + 1 {
+        return Err(NOT_CONSECUTIVE);
+    }
+    let mut merges: Vec<Merge> = Vec::new();
+    let mut last_merge = 0;
+    for row in merge_rows {
+        let Some(found) = merge(row) else {
+            return Err(BAD_FIELD);
+        };
+        let Some(day) = dates::day_of(found.merged.as_slice()) else {
+            return Err(BAD_DATE);
+        };
+        if day > today {
+            return Err(BAD_DATE);
+        }
+        if !has_text(profile.listed.as_slice(), found.repository.as_slice()) {
+            return Err(NOT_LISTED);
+        }
+        // The merges are in order by day, and none is there twice.
+        if day < last_merge {
+            return Err(NOT_SORTED);
+        }
+        last_merge = day;
+        for earlier in merges.as_slice() {
+            if earlier.number == found.number && text::is_same(earlier.repository.as_slice(), found.repository.as_slice()) {
+                return Err(NOT_SORTED);
+            }
+        }
+        merges.push(found);
+    }
+    let mut posts = Vec::new();
+    for row in post_rows {
+        let Some(found) = post(row) else {
+            return Err(BAD_FIELD);
+        };
+        if dates::parse(found.date.as_slice()).is_none() {
+            return Err(BAD_DATE);
+        }
+        posts.push(found);
+    }
+    for project in profile.projects.as_slice() {
+        let name = text::after_slash(project.repository.as_slice());
+        let mut is_found = false;
+        for found in repos.as_slice() {
+            if text::is_same(found.name.as_slice(), name) {
+                is_found = true;
+            }
+        }
+        if !is_found {
+            return Err(NOT_PINNED);
+        }
+    }
+    Ok(Snapshot { as_of: copy(as_of), today, repos, first_day, counts, merges, posts })
+}
+
+fn snapshot_parts(data: &Value) -> Option<(&[u8], &[Value], &[Value], &[Value], &[Value])> {
+    if data.get(b"schema")?.number()? != 1 {
         return None;
     }
-    Some(hex)
-}
-
-fn tone(data: &Value, scheme: &[u8]) -> Option<Tone> {
-    Some(Tone { name: colour(data, b"name", scheme)?, mark: colour(data, b"mark", scheme)?, ink: colour(data, b"ink", scheme)? })
-}
-
-/// The six colours of `data/palette.json`.
-pub fn palette(data: &Value) -> Option<Palette> {
-    if !has_sources(data) {
-        return None;
-    }
-    Some(Palette { light: tone(data, b"light")?, dark: tone(data, b"dark")? })
+    Some((
+        data.get(b"as_of")?.text()?,
+        data.get(b"repos")?.list()?,
+        data.get(b"days")?.list()?,
+        data.get(b"merges")?.list()?,
+        data.get(b"posts")?.list()?,
+    ))
 }
 
 // ---- The rules of the rows
@@ -340,9 +557,14 @@ fn is_address(address: &[u8]) -> bool {
 }
 
 /// Whether no label has a `]` and every address can stand in a link and in an attribute.
-pub fn has_clean_links(profile: &Profile) -> bool {
+pub fn has_clean_links(profile: &Profile, snapshot: &Snapshot) -> bool {
     for link in profile.links.as_slice() {
         if !text::lacks(b']', link.label.as_slice()) || !is_address(link.url.as_slice()) {
+            return false;
+        }
+    }
+    for chip in profile.chips.as_slice() {
+        if !is_address(chip.url.as_slice()) || !is_address(chip.id.as_slice()) || !text::lacks(b']', chip.label.as_slice()) {
             return false;
         }
     }
@@ -351,142 +573,52 @@ pub fn has_clean_links(profile: &Profile) -> bool {
             return false;
         }
     }
-    for merge in profile.upstream.as_slice() {
+    for repo in snapshot.repos.as_slice() {
+        if !text::lacks(b']', repo.name.as_slice()) || !is_address(repo.name.as_slice()) {
+            return false;
+        }
+    }
+    for merge in snapshot.merges.as_slice() {
         if !is_address(merge.repository.as_slice()) {
+            return false;
+        }
+    }
+    for post in snapshot.posts.as_slice() {
+        if !text::lacks(b']', post.title.as_slice()) || !is_address(post.url.as_slice()) {
             return false;
         }
     }
     is_address(profile.photo_path.as_slice())
 }
 
-/// Whether the first repository sorts before the second, with no regard to case, or is the same with a lower number.
-fn is_before(first: &Merge, second: &Merge) -> bool {
-    let left = first.repository.as_slice();
-    let right = second.repository.as_slice();
-    let mut i = 0;
-    while i < left.len() && i < right.len() {
-        let a = text::lower(left[i]);
-        let b = text::lower(right[i]);
-        if a != b {
-            return a < b;
-        }
-        i += 1;
-    }
-    if left.len() != right.len() {
-        return left.len() < right.len();
-    }
-    first.number < second.number
-}
-
-/// Whether the merged pull requests are in order, with none twice.
-pub fn is_sorted(profile: &Profile) -> bool {
-    let rows = profile.upstream.as_slice();
-    let mut i = 1;
-    while i < rows.len() {
-        if !is_before(&rows[i - 1], &rows[i]) {
-            return false;
-        }
-        i += 1;
-    }
-    true
-}
-
 /// Whether each row that is given word for word says when it was last read at its source.
 pub fn has_seen_dates(profile: &Profile) -> bool {
     for sentence in profile.sentences.as_slice() {
-        if sentence.is_verbatim && sentence.seen.len() == 0 {
+        if sentence.is_verbatim && dates::parse(sentence.seen.as_slice()).is_none() {
+            return false;
+        }
+        if !sentence.is_verbatim && sentence.seen.len() > 0 && dates::parse(sentence.seen.as_slice()).is_none() {
             return false;
         }
     }
     for project in profile.projects.as_slice() {
-        if project.seen.len() == 0 {
+        if dates::parse(project.seen.as_slice()).is_none() {
             return false;
         }
     }
     true
 }
 
-// ---- Days. `None` means that a date is malformed or falls outside the axis.
-
-/// Where a role's mark starts and ends on the axis, in days.
-#[derive(Drop)]
-pub enum Mark {
-    Bar(usize, usize),
-    /// A bar that runs to the day the data was read.
-    Open(usize, usize),
-    Target(usize),
-}
-
-impl Mark {
-    /// The day that orders the marks.
-    pub fn first_day(&self) -> usize {
-        match self {
-            Mark::Bar(start, _) => *start,
-            Mark::Open(start, _) => *start,
-            Mark::Target(day) => *day,
+/// The family of a language: the first that names it, or the last.
+pub fn family_of(profile: &Profile, language: &[u8]) -> usize {
+    let mut i = 0;
+    for family in profile.families.as_slice() {
+        if has_text(family.languages.as_slice(), language) {
+            return i;
         }
+        i += 1;
     }
-}
-
-#[derive(Drop)]
-pub struct Days {
-    pub roles: Vec<Mark>,
-    /// A day for each merged pull request, shown or not.
-    pub merges: Vec<usize>,
-}
-
-fn mark(span: &Span, today: usize) -> Option<Mark> {
-    match span {
-        Span::Years(from, to) => {
-            if *to < *from {
-                return None;
-            }
-            Some(Mark::Bar(dates::year_start(*from)?, dates::year_start(*to + 1)?))
-        }
-        Span::ToPresent(from) => {
-            let start = dates::year_start(*from)?;
-            if today < start {
-                return None;
-            }
-            Some(Mark::Open(start, today))
-        }
-        Span::Target(on) => Some(Mark::Target(dates::day_of(on.as_slice())?)),
-    }
-}
-
-fn is_date_or_empty(text: &[u8]) -> bool {
-    text.len() == 0 || dates::parse(text).is_some()
-}
-
-fn has_good_seen_dates(profile: &Profile) -> bool {
-    for sentence in profile.sentences.as_slice() {
-        if !is_date_or_empty(sentence.seen.as_slice()) {
-            return false;
-        }
-    }
-    for project in profile.projects.as_slice() {
-        if !is_date_or_empty(project.seen.as_slice()) {
-            return false;
-        }
-    }
-    true
-}
-
-/// The day of each mark of the two dated figures.
-pub fn days(profile: &Profile) -> Option<Days> {
-    if !has_good_seen_dates(profile) {
-        return None;
-    }
-    let today = dates::day_of(profile.as_of.as_slice())?;
-    let mut roles = Vec::new();
-    for role in profile.roles.as_slice() {
-        roles.push(mark(&role.span, today)?);
-    }
-    let mut merges = Vec::new();
-    for merge in profile.upstream.as_slice() {
-        merges.push(dates::day_of(merge.merged.as_slice())?);
-    }
-    Some(Days { roles, merges })
+    profile.families.len() - 1
 }
 
 // ---- Text that the table, the figure and its alt text share

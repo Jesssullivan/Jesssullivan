@@ -1,22 +1,38 @@
-//! Prints the profile page and its figures from `data/profile.json` and `data/palette.json`.
+//! Prints the profile page and its figures from `data/profile.json`, `data/snapshot.json` and `data/palette.json`.
 //!
-//! It builds `README.md`, six figures under `img/` and `segments.json` in memory, checks them, and only then
-//! writes them into the working folder. Its exit status says which rule stopped it.
+//! It builds `README.md`, the figures under `img/`, the chips under `img/chips/` and `segments.json` in memory,
+//! checks them, and only then writes them into the working folder. Its exit status says which rule stopped it.
+//! It takes no argument and reads no clock and no network.
 
 use alloc::vec::Vec;
 use bump::PerThread;
 use page::Segment;
 
+use kit::figure::Figure;
+use kit::json;
+use kit::palette;
+use kit::palette::Palette;
+use kit::svg;
+use kit::text;
+
 mod axis;
+mod certificate;
+mod chip;
 mod compose;
-mod dates;
+mod derive;
+mod embed;
+mod field;
+mod fig_hello;
 mod fig_learning;
+mod fig_map;
 mod fig_upstream;
 mod fig_work;
-mod json;
+mod fig_year;
+mod heron;
+mod label;
 mod model;
-mod svg;
-mod text;
+mod segments;
+mod sim;
 
 #[global_allocator]
 static HEAP: PerThread = PerThread;
@@ -28,105 +44,105 @@ const NOT_CLEAN: u8 = 4;
 const HAS_DASH: u8 = 6;
 const OVERFLOWS: u8 = 7;
 const BAD_DATE: u8 = 8;
-const NOT_SORTED: u8 = 9;
 const NOT_SEEN: u8 = 10;
 const NOT_WRITTEN: u8 = 11;
+const FAINT: u8 = 22;
+const TOO_LONG: u8 = 28;
 
-/// Each figure in its light scheme and its dark one.
+/// A file to write: its path, which ends in a zero byte, and its bytes.
 #[derive(Drop)]
-struct Figures {
-    work: (Vec<u8>, Vec<u8>),
-    upstream: (Vec<u8>, Vec<u8>),
-    learning: (Vec<u8>, Vec<u8>),
+struct File {
+    path: Vec<u8>,
+    bytes: Vec<u8>,
 }
 
-#[derive(Drop)]
-struct Outputs {
-    page: Vec<u8>,
-    segments: Vec<u8>,
-    figures: Figures,
-}
-
-/// `None` if a label runs past its slot.
-fn draw(profile: &model::Profile, days: &model::Days, palette: &model::Palette) -> Option<Figures> {
-    Some(Figures {
-        work: (fig_work::draw(profile, days, &palette.light)?, fig_work::draw(profile, days, &palette.dark)?),
-        upstream: (
-            fig_upstream::draw(profile, days, &palette.light)?,
-            fig_upstream::draw(profile, days, &palette.dark)?,
-        ),
-        learning: (fig_learning::draw(profile, &palette.light)?, fig_learning::draw(profile, &palette.dark)?),
-    })
-}
-
-/// The rules that the rows keep before anything is composed. 0 if they hold.
-fn rules(profile: &model::Profile) -> u8 {
-    if !model::has_clean_links(profile) {
-        return NOT_CLEAN;
-    }
-    if !model::is_sorted(profile) {
-        return NOT_SORTED;
-    }
-    if !model::has_seen_dates(profile) {
-        return NOT_SEEN;
-    }
-    0
-}
-
-fn has_dash(outputs: &Outputs) -> bool {
-    let figures = &outputs.figures;
-    text::has_dash(outputs.page.as_slice())
-        || text::has_dash(outputs.segments.as_slice())
-        || text::has_dash(figures.work.0.as_slice())
-        || text::has_dash(figures.work.1.as_slice())
-        || text::has_dash(figures.upstream.0.as_slice())
-        || text::has_dash(figures.upstream.1.as_slice())
-        || text::has_dash(figures.learning.0.as_slice())
-        || text::has_dash(figures.learning.1.as_slice())
+/// A figure's two files, light and dark, from the one description of it.
+fn pair(files: &mut Vec<File>, folder: &[u8], name: &[u8], figure: &Figure, palette: &Palette) {
+    let mut light = text::copy(folder);
+    light.extend_from_slice(name);
+    let mut dark = text::copy(light.as_slice());
+    light.extend_from_slice(b"-light.svg\0");
+    dark.extend_from_slice(b"-dark.svg\0");
+    files.push(File { path: light, bytes: svg::render(figure, &palette.light) });
+    files.push(File { path: dark, bytes: svg::render(figure, &palette.dark) });
 }
 
 /// Every output, built and checked, or the exit status of the rule that stopped it.
-fn build(profile: &model::Profile, palette: &model::Palette) -> Result<Outputs, u8> {
-    let fault = rules(profile);
-    if fault != 0 {
-        return Err(fault);
+fn build(profile: &model::Profile, snapshot: &model::Snapshot, palette: &Palette) -> Result<Vec<File>, u8> {
+    if !model::has_clean_links(profile, snapshot) {
+        return Err(NOT_CLEAN);
     }
-    let Some(days) = model::days(profile) else {
+    if !model::has_seen_dates(profile) {
+        return Err(NOT_SEEN);
+    }
+    if !palette::is_clear(&palette.light) || !palette::is_clear(&palette.dark) {
+        return Err(FAINT);
+    }
+    let year = derive::year(snapshot);
+    let chart = match fig_map::chart(profile, snapshot) {
+        Ok(chart) => chart,
+        Err(fault) => return Err(fault),
+    };
+    let Some(axis) = axis::axis(snapshot) else {
         return Err(BAD_DATE);
     };
-    let segments: Vec<Segment> = match compose::compose(profile) {
+    let Some(hello) = fig_hello::draw(profile.typing.as_slice()) else {
+        return Err(TOO_LONG);
+    };
+    let Some(work) = fig_work::draw(profile, &axis) else {
+        return Err(BAD_DATE);
+    };
+    let Some(upstream) = fig_upstream::draw(snapshot, &axis) else {
+        return Err(BAD_DATE);
+    };
+    let Some(days) = fig_year::draw(&year, snapshot) else {
+        return Err(OVERFLOWS);
+    };
+    let map = fig_map::draw(profile, snapshot, &chart);
+    let learning = fig_learning::draw(profile);
+    if !hello.fits || !work.fits || !upstream.fits || !days.fits || !map.fits || !learning.fits {
+        return Err(OVERFLOWS);
+    }
+    let segments: Vec<Segment> = match compose::compose(profile, snapshot, &chart, &year) {
         Ok(segments) => segments,
         Err(fault) => return Err(fault),
     };
     if !page::is_clean(segments.as_slice()) {
         return Err(NOT_CLEAN);
     }
-    let Some(figures) = draw(profile, &days, palette) else {
-        return Err(OVERFLOWS);
-    };
-    let outputs =
-        Outputs { page: page::page(segments.as_slice()), segments: json::write_segments(segments.as_slice()), figures };
-    if has_dash(&outputs) {
-        return Err(HAS_DASH);
+    let mut files = Vec::new();
+    pair(&mut files, b"img/", b"hello", &hello, palette);
+    pair(&mut files, b"img/", b"map", &map, palette);
+    pair(&mut files, b"img/", b"year", &days, palette);
+    pair(&mut files, b"img/", b"work", &work, palette);
+    pair(&mut files, b"img/", b"upstream", &upstream, palette);
+    pair(&mut files, b"img/", b"learning", &learning, palette);
+    for row in profile.chips.as_slice() {
+        let drawn = chip::draw(row);
+        if !drawn.fits {
+            return Err(OVERFLOWS);
+        }
+        pair(&mut files, b"img/chips/", row.id.as_slice(), &drawn, palette);
     }
-    Ok(outputs)
+    files.push(File { path: text::copy(b"segments.json\0"), bytes: segments::write_segments(segments.as_slice()) });
+    files.push(File { path: text::copy(b"README.md\0"), bytes: page::page(segments.as_slice()) });
+    for file in files.as_slice() {
+        if text::has_dash(file.bytes.as_slice()) {
+            return Err(HAS_DASH);
+        }
+    }
+    files.push(File { path: text::copy(b"built/Built.antt\0"), bytes: certificate::write(&chart, &year, snapshot, palette) });
+    Ok(files)
 }
 
 #[unconfined]
-fn write_figures(figures: &Figures) -> bool {
-    os::write_file(b"img/work-light.svg\0", figures.work.0.as_slice())
-        && os::write_file(b"img/work-dark.svg\0", figures.work.1.as_slice())
-        && os::write_file(b"img/upstream-light.svg\0", figures.upstream.0.as_slice())
-        && os::write_file(b"img/upstream-dark.svg\0", figures.upstream.1.as_slice())
-        && os::write_file(b"img/learning-light.svg\0", figures.learning.0.as_slice())
-        && os::write_file(b"img/learning-dark.svg\0", figures.learning.1.as_slice())
-}
-
-#[unconfined]
-fn write(outputs: &Outputs) -> bool {
-    write_figures(&outputs.figures)
-        && os::write_file(b"segments.json\0", outputs.segments.as_slice())
-        && os::write_file(b"README.md\0", outputs.page.as_slice())
+fn write(files: &[File]) -> bool {
+    for file in files {
+        if !os::write_file(file.path.as_slice(), file.bytes.as_slice()) {
+            return false;
+        }
+    }
+    true
 }
 
 /// A data file's JSON, or the exit status that says why not.
@@ -147,6 +163,10 @@ fn run() -> Result<(), u8> {
         Ok(data) => data,
         Err(fault) => return Err(fault),
     };
+    let snapshot_data = match read(b"data/snapshot.json\0") {
+        Ok(data) => data,
+        Err(fault) => return Err(fault),
+    };
     let palette_data = match read(b"data/palette.json\0") {
         Ok(data) => data,
         Err(fault) => return Err(fault),
@@ -154,14 +174,18 @@ fn run() -> Result<(), u8> {
     let Some(profile) = model::profile(&profile_data) else {
         return Err(BAD_FIELD);
     };
-    let Some(palette) = model::palette(&palette_data) else {
-        return Err(BAD_FIELD);
-    };
-    let outputs = match build(&profile, &palette) {
-        Ok(outputs) => outputs,
+    let snapshot = match model::snapshot(&snapshot_data, &profile) {
+        Ok(snapshot) => snapshot,
         Err(fault) => return Err(fault),
     };
-    if write(&outputs) { Ok(()) } else { Err(NOT_WRITTEN) }
+    let Some(palette) = palette::read(&palette_data) else {
+        return Err(BAD_FIELD);
+    };
+    let files = match build(&profile, &snapshot, &palette) {
+        Ok(files) => files,
+        Err(fault) => return Err(fault),
+    };
+    if write(files.as_slice()) { Ok(()) } else { Err(NOT_WRITTEN) }
 }
 
 #[unconfined]

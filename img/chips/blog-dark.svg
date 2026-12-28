@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="238" height="24" viewBox="0 0 238 24" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<title>Blog: transscendsurvival.org</title>
+<desc>Blog: transscendsurvival.org</desc>
+<rect x="0" y="0" width="238" height="24" rx="12" fill="#0d1117"/>
+<path d="M55 1h171a11 11 0 0 1 0 22h-171Z" fill="#aabed9" fill-opacity=".22"/>
+<text x="63" y="16" font-size="12" fill="#d4d9ec" textLength="158.4" lengthAdjust="spacing">transscendsurvival.org</text>
+<rect x="0.5" y="0.5" width="237" height="23" rx="11.5" fill="none" stroke="#aabed9" stroke-width="1"/>
+<circle cx="12" cy="12" r="3" fill="#aabed9"/>
+<text x="20" y="16" font-size="12" font-weight="700" fill="#d4d9ec" textLength="28.8" lengthAdjust="spacing">Blog</text>
+</svg>

@@ -1,0 +1,157 @@
+//! Figure `hello`: her lines, typed one glyph at a time, held and cleared, with a caret.
+//!
+//! SMIL moves the clip of each line and the caret. What is written is the first line whole, so a viewer that
+//! plays nothing shows that. A reader who asks for less motion gets the first line with no caret.
+
+use alloc::vec::Vec;
+
+use kit::figure;
+use kit::figure::Figure;
+use kit::palette;
+use kit::text;
+
+const WIDTH: usize = 840;
+const HEIGHT: usize = 48;
+const BASE: isize = 31;
+/// A glyph's advance at the lead size, in tenths.
+const ADVANCE: usize = 96;
+/// Milliseconds: for each glyph, for a typed line to stay, and for the pause after it is cleared.
+const GLYPH: usize = 45;
+const HOLD: usize = 1600;
+const PAUSE: usize = 400;
+
+/// All the lines, as the description has them.
+pub fn describe(lines: &[Vec<u8>]) -> Vec<u8> {
+    let mut all = Vec::new();
+    for line in lines {
+        if all.len() > 0 {
+            all.extend_from_slice(b". ");
+        }
+        all.extend_from_slice(line.as_slice());
+    }
+    all
+}
+
+/// How long one line takes: typing, staying and the pause.
+fn span(line: &[u8]) -> usize {
+    text::count(line) * GLYPH + HOLD + PAUSE
+}
+
+fn push_time(out: &mut Vec<u8>, at: usize, whole: usize, is_first: bool) {
+    if !is_first {
+        out.push(b';');
+    }
+    text::push_part(out, at, whole);
+}
+
+fn push_value(out: &mut Vec<u8>, tenths: usize, is_first: bool) {
+    if !is_first {
+        out.push(b';');
+    }
+    text::push_tenths(out, tenths as isize);
+}
+
+fn animate(name: &[u8], values: &[u8], times: &[u8], whole: usize) -> Vec<u8> {
+    let mut out = Vec::new();
+    out.extend_from_slice(b"<animate attributeName=\"");
+    out.extend_from_slice(name);
+    out.extend_from_slice(b"\" calcMode=\"discrete\" repeatCount=\"indefinite\" dur=\"");
+    text::push_number(&mut out, whole);
+    out.extend_from_slice(b"ms\" values=\"");
+    out.extend_from_slice(values);
+    out.extend_from_slice(b"\" keyTimes=\"");
+    out.extend_from_slice(times);
+    out.extend_from_slice(b"\"/>");
+    out
+}
+
+/// The left end of a line that is centred, in tenths.
+fn left_of(line: &[u8]) -> usize {
+    WIDTH * 5 - text::count(line) * ADVANCE / 2
+}
+
+/// The figure, or `None` if a line is too long for the canvas or there is none.
+pub fn draw(lines: &[Vec<u8>]) -> Option<Figure> {
+    if lines.len() == 0 {
+        return None;
+    }
+    let mut whole = 0;
+    for line in lines {
+        if text::count(line.as_slice()) * ADVANCE > (WIDTH - 32) * 10 {
+            return None;
+        }
+        whole += span(line.as_slice());
+    }
+    let mut figure = Figure::new(WIDTH, HEIGHT, b"Hello", describe(lines).as_slice());
+    figure.ground();
+    figure.open(b"", figure::MOVING, b"");
+    // The caret starts at the first line's left end.
+    let mut caret_values = Vec::new();
+    let mut caret_times = Vec::new();
+    push_value(&mut caret_values, left_of(lines[0].as_slice()) + 20, true);
+    push_time(&mut caret_times, 0, whole, true);
+    let mut start = 0;
+    let mut number = 0;
+    for line in lines {
+        number += 1;
+        let glyphs = text::count(line.as_slice());
+        let left = left_of(line.as_slice());
+        // The clip grows by a glyph at a time, stays, and closes. Before its turn it is closed.
+        let mut values = Vec::new();
+        let mut times = Vec::new();
+        push_value(&mut values, 0, true);
+        push_time(&mut times, 0, whole, true);
+        let mut typed = 1;
+        while typed <= glyphs {
+            let at = start + typed * GLYPH;
+            push_value(&mut values, typed * ADVANCE, false);
+            push_time(&mut times, at, whole, false);
+            push_value(&mut caret_values, left + typed * ADVANCE + 20, false);
+            push_time(&mut caret_times, at, whole, false);
+            typed += 1;
+        }
+        let end = start + glyphs * GLYPH + HOLD;
+        push_value(&mut values, 0, false);
+        push_time(&mut times, end, whole, false);
+        // When the line is cleared, the caret goes to where the next line starts.
+        let next = if number < lines.len() { lines[number].as_slice() } else { lines[0].as_slice() };
+        push_value(&mut caret_values, left_of(next) + 20, false);
+        push_time(&mut caret_times, end, whole, false);
+        let mut clip = figure.start(figure::CLIP);
+        clip.class = figure::PLAIN;
+        clip.clip = number;
+        clip.a = left as isize;
+        clip.b = 0;
+        clip.c = if number == 1 { (glyphs * ADVANCE) as isize } else { 0 };
+        clip.d = (HEIGHT * 10) as isize;
+        clip.extra = animate(b"width", values.as_slice(), times.as_slice(), whole);
+        figure.push(clip);
+        let mut label = figure.start(figure::TEXT);
+        label.class = figure::PLAIN;
+        label.a = left as isize;
+        label.b = BASE * 10;
+        label.c = (glyphs * ADVANCE) as isize;
+        label.size = figure::LEAD;
+        label.fill = palette::INK;
+        label.clip = number;
+        label.text = text::copy(line.as_slice());
+        figure.push(label);
+        start += span(line.as_slice());
+    }
+    // The caret stands after the last glyph typed.
+    let first = lines[0].as_slice();
+    let mut caret = figure.start(figure::RECT);
+    caret.class = figure::PLAIN;
+    caret.a = (left_of(first) + text::count(first) * ADVANCE + 20) as isize;
+    caret.b = (BASE - 16) * 10;
+    caret.c = 90;
+    caret.d = 200;
+    caret.fill = palette::NOW;
+    caret.extra = animate(b"x", caret_values.as_slice(), caret_times.as_slice(), whole);
+    figure.push(caret);
+    figure.close();
+    figure.open(b"", figure::STILL, b"");
+    figure.label((WIDTH / 2) as isize, BASE, figure::LEAD, 400, figure::MIDDLE, palette::INK, first, WIDTH - 32);
+    figure.close();
+    Some(figure)
+}

@@ -126,3 +126,77 @@ pub fn after_slash(text: &[u8]) -> &[u8] {
 pub fn lower(byte: u8) -> u8 {
     if byte >= b'A' && byte <= b'Z' { byte + 32 } else { byte }
 }
+
+pub fn copy(bytes: &[u8]) -> Vec<u8> {
+    let mut text = Vec::new();
+    text.extend_from_slice(bytes);
+    text
+}
+
+/// With a comma after each three digits from the right, as in `96,357`.
+pub fn push_grouped(text: &mut Vec<u8>, number: usize) {
+    let mut digits = Vec::new();
+    push_number(&mut digits, number);
+    let count = digits.len();
+    let mut i = 0;
+    while i < count {
+        if i > 0 && (count - i) % 3 == 0 {
+            text.push(b',');
+        }
+        text.push(digits[i]);
+        i += 1;
+    }
+}
+
+/// A count of tenths, as `12`, `12.5` or `-0.5`.
+pub fn push_tenths(text: &mut Vec<u8>, tenths: isize) {
+    let size = if tenths < 0 {
+        text.push(b'-');
+        (0 - tenths) as usize
+    } else {
+        tenths as usize
+    };
+    push_number(text, size / 10);
+    if size % 10 != 0 {
+        text.push(b'.');
+        push_number(text, size % 10);
+    }
+}
+
+/// A part of a whole, as a decimal with six places: `0.012345`, or `1` for the whole.
+pub fn push_part(text: &mut Vec<u8>, part: usize, whole: usize) {
+    if part >= whole {
+        text.push(b'1');
+        return;
+    }
+    let millionths = part * 1000000 / whole;
+    text.extend_from_slice(b"0.");
+    let mut place = 100000;
+    while place > 0 {
+        text.push(b'0' + (millionths / place % 10) as u8);
+        place /= 10;
+    }
+}
+
+/// Letters of ASCII in upper case, and every other byte as it is.
+pub fn upper(text: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for &byte in text {
+        out.push(if byte >= b'a' && byte <= b'z' { byte - 32 } else { byte });
+    }
+    out
+}
+
+/// Whether one text comes before another, with letters of ASCII compared in lower case.
+pub fn is_before(left: &[u8], right: &[u8]) -> bool {
+    let mut i = 0;
+    while i < left.len() && i < right.len() {
+        let a = lower(left[i]);
+        let b = lower(right[i]);
+        if a != b {
+            return a < b;
+        }
+        i += 1;
+    }
+    left.len() < right.len()
+}

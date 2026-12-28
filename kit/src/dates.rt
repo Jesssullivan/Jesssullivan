@@ -1,12 +1,13 @@
-//! Dates as text, `YYYY-MM-DD`, and as days counted from the axis's first day. Rattle's library has no calendar.
+//! Dates as text, `YYYY-MM-DD`, and as days counted from January 1, 2017. Rattle's library has no calendar.
 
 use alloc::vec::Vec;
 
 use crate::text;
 
-/// The axis runs from January 1 of the first year to January 1 of the last.
+/// Day number 0 is January 1 of this year, which was a Sunday.
 pub const FIRST_YEAR: usize = 2017;
-pub const LAST_YEAR: usize = 2028;
+/// No date after this year is read.
+pub const LAST_YEAR: usize = 2199;
 
 #[derive(Drop)]
 pub struct Date {
@@ -24,11 +25,11 @@ fn two_digits(text: &[u8], at: usize) -> Option<usize> {
     Some(digit(text, at)? * 10 + digit(text, at + 1)?)
 }
 
-fn is_leap(year: usize) -> bool {
+pub fn is_leap(year: usize) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
-fn days_in(year: usize, month: usize) -> usize {
+pub fn days_in(year: usize, month: usize) -> usize {
     match month {
         2 => {
             if is_leap(year) { 29 } else { 28 }
@@ -52,7 +53,7 @@ pub fn parse(text: &[u8]) -> Option<Date> {
     Some(Date { year, month, day })
 }
 
-/// The days from the axis's first day to January 1 of that year. `None` for a year outside the axis.
+/// The days from the first day to January 1 of that year. `None` for a year outside the calendar here.
 pub fn year_start(year: usize) -> Option<usize> {
     if year < FIRST_YEAR || year > LAST_YEAR {
         return None;
@@ -66,7 +67,7 @@ pub fn year_start(year: usize) -> Option<usize> {
     Some(days)
 }
 
-/// The days from the axis's first day to that date. `None` for a date outside the axis.
+/// The days from the first day to that date.
 pub fn day_number(date: &Date) -> Option<usize> {
     let mut days = year_start(date.year)?;
     let mut month = 1;
@@ -74,20 +75,45 @@ pub fn day_number(date: &Date) -> Option<usize> {
         days += days_in(date.year, month);
         month += 1;
     }
-    days += date.day - 1;
-    if days > year_start(LAST_YEAR)? {
-        return None;
-    }
-    Some(days)
+    Some(days + date.day - 1)
 }
 
-/// The day number of a date as text. `None` if it is malformed or outside the axis.
+/// The day number of a date as text. `None` if it is malformed or outside the calendar here.
 pub fn day_of(text: &[u8]) -> Option<usize> {
     let date = parse(text)?;
     day_number(&date)
 }
 
-fn push_month(page: &mut Vec<u8>, month: usize) {
+/// The date of a day number: the inverse of `day_number`.
+pub fn date_of(day: usize) -> Date {
+    let mut rest = day;
+    let mut year = FIRST_YEAR;
+    loop {
+        let length = if is_leap(year) { 366 } else { 365 };
+        if rest < length {
+            break;
+        }
+        rest -= length;
+        year += 1;
+    }
+    let mut month = 1;
+    loop {
+        let length = days_in(year, month);
+        if rest < length {
+            break;
+        }
+        rest -= length;
+        month += 1;
+    }
+    Date { year, month, day: rest + 1 }
+}
+
+/// 0 is Sunday.
+pub fn weekday(day: usize) -> usize {
+    day % 7
+}
+
+fn push_month_name(page: &mut Vec<u8>, month: usize) {
     match month {
         1 => page.extend_from_slice(b"January"),
         2 => page.extend_from_slice(b"February"),
@@ -106,9 +132,38 @@ fn push_month(page: &mut Vec<u8>, month: usize) {
 
 /// As it is said: `April 1, 2027`.
 pub fn push_long(page: &mut Vec<u8>, date: &Date) {
-    push_month(page, date.month);
+    push_month_name(page, date.month);
     page.push(b' ');
     text::push_number(page, date.day);
     page.extend_from_slice(b", ");
     text::push_number(page, date.year);
+}
+
+/// `April 2027`.
+pub fn push_month(page: &mut Vec<u8>, year: usize, month: usize) {
+    push_month_name(page, month);
+    page.push(b' ');
+    text::push_number(page, year);
+}
+
+/// The month's first three letters in capitals, as a figure's small capitals have it.
+pub fn short_month(month: usize) -> Vec<u8> {
+    let mut name = Vec::new();
+    push_month_name(&mut name, month);
+    text::upper(&name.as_slice()[..3])
+}
+
+/// `YYYY-MM-DD`.
+pub fn push_iso(page: &mut Vec<u8>, date: &Date) {
+    text::push_number(page, date.year);
+    page.push(b'-');
+    if date.month < 10 {
+        page.push(b'0');
+    }
+    text::push_number(page, date.month);
+    page.push(b'-');
+    if date.day < 10 {
+        page.push(b'0');
+    }
+    text::push_number(page, date.day);
 }

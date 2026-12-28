@@ -1,0 +1,324 @@
+//! A figure as a list of marks. A mark names a role of the palette and never a colour, so that one figure is
+//! drawn in a light scheme and in a dark one. Lengths are whole units of the canvas, and are kept in tenths.
+
+use alloc::vec::Vec;
+
+use crate::palette;
+use crate::text;
+
+/// The kinds of mark.
+pub const RECT: usize = 0;
+pub const LINE: usize = 1;
+pub const CIRCLE: usize = 2;
+pub const PATH: usize = 3;
+pub const TEXT: usize = 4;
+/// A soft disc under a mark.
+pub const GLOW: usize = 5;
+/// The start and the end of a group.
+pub const OPEN: usize = 6;
+pub const CLOSE: usize = 7;
+/// A rectangle that clips a text.
+pub const CLIP: usize = 8;
+
+/// How a mark moves. A pulse and a drift run in CSS. A moving group runs in SMIL and has a still twin, which is
+/// shown in its place to a reader who asks for less motion.
+pub const PLAIN: usize = 0;
+pub const PULSE: usize = 1;
+pub const DRIFT: usize = 2;
+pub const MOVING: usize = 3;
+pub const STILL: usize = 4;
+
+/// Where a label's `x` stands in it.
+pub const START: usize = 0;
+pub const MIDDLE: usize = 1;
+pub const END: usize = 2;
+
+/// The sizes of type. Small capitals are the smallest, in bold, with wider spacing.
+pub const SMALL: usize = 11;
+pub const BODY: usize = 12;
+pub const LEAD: usize = 16;
+pub const NUMBER: usize = 28;
+/// The spacing that small capitals add to each glyph, in hundredths of the size.
+pub const TRACKING: usize = 14;
+
+#[derive(Drop)]
+pub struct Mark {
+    pub kind: usize,
+    /// In tenths. A rectangle's corner and extent, a line's two ends, a circle's centre and radius, a label's point.
+    pub a: isize,
+    pub b: isize,
+    pub c: isize,
+    pub d: isize,
+    /// A rectangle's corner radius, in tenths.
+    pub radius: isize,
+    pub fill: usize,
+    pub stroke: usize,
+    /// The stroke's width, in tenths.
+    pub width: isize,
+    /// In hundredths.
+    pub strength: usize,
+    pub class: usize,
+    pub is_round: bool,
+    pub size: usize,
+    pub weight: usize,
+    pub anchor: usize,
+    pub track: usize,
+    /// The number of the clip that cuts this label, or of this clip. 0 for none.
+    pub clip: usize,
+    /// A label's text, a path's data or a group's transform.
+    pub text: Vec<u8>,
+    /// Elements of SMIL that stand inside this one. They name no colour.
+    pub extra: Vec<u8>,
+}
+
+/// A box on the canvas, in tenths.
+#[derive(Drop)]
+pub struct Box {
+    pub x: isize,
+    pub y: isize,
+    pub w: isize,
+    pub h: isize,
+}
+
+/// Whether two boxes share a point.
+pub fn meets(one: &Box, other: &Box) -> bool {
+    !(one.x + one.w <= other.x || other.x + other.w <= one.x || one.y + one.h <= other.y || other.y + other.h <= one.y)
+}
+
+#[derive(Drop)]
+pub struct Figure {
+    pub width: usize,
+    pub height: usize,
+    pub title: Vec<u8>,
+    /// All that the figure shows, as text.
+    pub desc: Vec<u8>,
+    pub marks: Vec<Mark>,
+    /// Whether every label so far stays on the canvas and in its slot.
+    pub fits: bool,
+    /// The class and the line ends that the next marks take.
+    pub class: usize,
+    pub is_round: bool,
+}
+
+/// A label's width in tenths: three fifths of its size for each glyph, and the tracking.
+pub fn label_width(label: &[u8], size: usize, track: usize) -> isize {
+    (text::count(label) * size * (60 + track) / 10) as isize
+}
+
+/// The box that a label takes, in tenths. It reaches from its capitals' top to below its base line.
+pub fn label_box(x: isize, y: isize, size: usize, anchor: usize, width: isize) -> Box {
+    let left = if anchor == START {
+        x
+    } else if anchor == MIDDLE {
+        x - width / 2
+    } else {
+        x - width
+    };
+    Box { x: left, y: y - (size as isize) * 9, w: width, h: (size as isize) * 12 }
+}
+
+impl Figure {
+    pub fn new(width: usize, height: usize, title: &[u8], desc: &[u8]) -> Figure {
+        Figure {
+            width,
+            height,
+            title: text::copy(title),
+            desc: text::copy(desc),
+            marks: Vec::new(),
+            fits: true,
+            class: PLAIN,
+            is_round: false,
+        }
+    }
+
+    fn blank(&self, kind: usize) -> Mark {
+        Mark {
+            kind,
+            a: 0,
+            b: 0,
+            c: 0,
+            d: 0,
+            radius: 0,
+            fill: palette::NONE,
+            stroke: palette::NONE,
+            width: 0,
+            strength: 100,
+            class: self.class,
+            is_round: self.is_round,
+            size: 0,
+            weight: 400,
+            anchor: START,
+            track: 0,
+            clip: 0,
+            text: Vec::new(),
+            extra: Vec::new(),
+        }
+    }
+
+    /// The plate behind the figure, in the page's own colour.
+    pub fn ground(&mut self) {
+        let mut mark = self.blank(RECT);
+        mark.c = (self.width * 10) as isize;
+        mark.d = (self.height * 10) as isize;
+        mark.fill = palette::GROUND;
+        mark.class = PLAIN;
+        self.marks.push(mark);
+    }
+
+    /// A filled rectangle with a corner radius, at so many hundredths of its colour.
+    pub fn rect(&mut self, x: isize, y: isize, w: isize, h: isize, radius: isize, role: usize, strength: usize) {
+        let mut mark = self.blank(RECT);
+        mark.a = x * 10;
+        mark.b = y * 10;
+        mark.c = w * 10;
+        mark.d = h * 10;
+        mark.radius = radius * 10;
+        mark.fill = role;
+        mark.strength = strength;
+        self.marks.push(mark);
+    }
+
+    /// An open rectangle. Its edge is `width` tenths wide. The lengths here are in tenths.
+    pub fn frame(&mut self, x: isize, y: isize, w: isize, h: isize, radius: isize, role: usize, width: isize) {
+        let mut mark = self.blank(RECT);
+        mark.a = x;
+        mark.b = y;
+        mark.c = w;
+        mark.d = h;
+        mark.radius = radius;
+        mark.stroke = role;
+        mark.width = width;
+        self.marks.push(mark);
+    }
+
+    /// A line, `width` tenths wide, at so many hundredths of its colour.
+    pub fn line(&mut self, x1: isize, y1: isize, x2: isize, y2: isize, role: usize, strength: usize, width: isize) {
+        let mut mark = self.blank(LINE);
+        mark.a = x1 * 10;
+        mark.b = y1 * 10;
+        mark.c = x2 * 10;
+        mark.d = y2 * 10;
+        mark.stroke = role;
+        mark.strength = strength;
+        mark.width = width;
+        self.marks.push(mark);
+    }
+
+    /// A filled disc with an edge in the ground's colour, `edge` tenths wide.
+    pub fn disc(&mut self, x: isize, y: isize, radius: isize, role: usize, edge: isize) {
+        let mut mark = self.blank(CIRCLE);
+        mark.a = x * 10;
+        mark.b = y * 10;
+        mark.c = radius;
+        mark.fill = role;
+        if edge > 0 {
+            mark.stroke = palette::GROUND;
+            mark.width = edge;
+        }
+        self.marks.push(mark);
+    }
+
+    /// An open ring. The radius and the width are in tenths.
+    pub fn ring(&mut self, x: isize, y: isize, radius: isize, role: usize, width: isize) {
+        let mut mark = self.blank(CIRCLE);
+        mark.a = x * 10;
+        mark.b = y * 10;
+        mark.c = radius;
+        mark.stroke = role;
+        mark.width = width;
+        self.marks.push(mark);
+    }
+
+    /// A soft disc. Its colour and strength are the scheme's.
+    pub fn glow(&mut self, x: isize, y: isize, radius: isize) {
+        let mut mark = self.blank(GLOW);
+        mark.a = x * 10;
+        mark.b = y * 10;
+        mark.c = radius * 10;
+        mark.class = PLAIN;
+        self.marks.push(mark);
+    }
+
+    /// A filled path, with an edge in the ground's colour if `edge` is above 0.
+    pub fn shape(&mut self, data: &[u8], role: usize, strength: usize, edge: isize) {
+        let mut mark = self.blank(PATH);
+        mark.text = text::copy(data);
+        mark.fill = role;
+        mark.strength = strength;
+        if edge > 0 {
+            mark.stroke = palette::GROUND;
+            mark.width = edge;
+        }
+        self.marks.push(mark);
+    }
+
+    /// An open path, `width` tenths wide.
+    pub fn stroke(&mut self, data: &[u8], role: usize, strength: usize, width: isize) {
+        let mut mark = self.blank(PATH);
+        mark.text = text::copy(data);
+        mark.stroke = role;
+        mark.strength = strength;
+        mark.width = width;
+        self.marks.push(mark);
+    }
+
+    /// A label. Its length is set, so it is the same width whichever typeface draws it. It must stay on the canvas,
+    /// and in a slot of `slot` units if that is above 0. The answer is its box.
+    pub fn label(&mut self, x: isize, y: isize, size: usize, weight: usize, anchor: usize, role: usize, label: &[u8], slot: usize) -> Box {
+        self.set(x, y, size, weight, anchor, role, label, slot, 0)
+    }
+
+    /// A label in small capitals.
+    pub fn small(&mut self, x: isize, y: isize, anchor: usize, role: usize, label: &[u8]) -> Box {
+        let capitals = text::upper(label);
+        self.set(x, y, SMALL, 700, anchor, role, capitals.as_slice(), 0, TRACKING)
+    }
+
+    fn set(&mut self, x: isize, y: isize, size: usize, weight: usize, anchor: usize, role: usize, label: &[u8], slot: usize, track: usize) -> Box {
+        let width = label_width(label, size, track);
+        let taken = label_box(x * 10, y * 10, size, anchor, width);
+        if taken.x < 0 || taken.x + taken.w > (self.width * 10) as isize || taken.y < 0 || y > self.height as isize {
+            self.fits = false;
+        }
+        if slot > 0 && width > (slot * 10) as isize {
+            self.fits = false;
+        }
+        let mut mark = self.blank(TEXT);
+        mark.a = x * 10;
+        mark.b = y * 10;
+        mark.c = width;
+        mark.size = size;
+        mark.weight = weight;
+        mark.anchor = anchor;
+        mark.fill = role;
+        mark.track = track;
+        mark.text = text::copy(label);
+        self.marks.push(mark);
+        taken
+    }
+
+    /// Starts a group. Its transform may be empty.
+    pub fn open(&mut self, transform: &[u8], class: usize, extra: &[u8]) {
+        let mut mark = self.blank(OPEN);
+        mark.text = text::copy(transform);
+        mark.class = class;
+        mark.extra = text::copy(extra);
+        self.marks.push(mark);
+    }
+
+    pub fn close(&mut self) {
+        let mut mark = self.blank(CLOSE);
+        mark.class = PLAIN;
+        self.marks.push(mark);
+    }
+
+    /// A mark that the caller has filled in.
+    pub fn push(&mut self, mark: Mark) {
+        self.marks.push(mark);
+    }
+
+    /// A mark of that kind with nothing set, for `push`.
+    pub fn start(&self, kind: usize) -> Mark {
+        self.blank(kind)
+    }
+}

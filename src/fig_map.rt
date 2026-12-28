@@ -1,0 +1,329 @@
+//! Figure `map`: her public repositories, placed so that those that share topics and a language sit together.
+//! Density is drawn as level lines over a soft glow, as a chart draws terrain.
+
+use alloc::vec::Vec;
+
+use kit::figure;
+use kit::figure::{Box, Figure};
+use kit::palette;
+use kit::text;
+
+use crate::derive;
+use crate::embed;
+use crate::embed::Point;
+use crate::field;
+use crate::label;
+use crate::label::Placed;
+use crate::model::{Profile, Repo, Snapshot};
+use crate::sim;
+
+const WIDTH: usize = 840;
+const HEIGHT: usize = 536;
+/// The frame that the marks are fitted to, and how far apart two marks stay.
+const LEFT: isize = 48;
+const TOP: isize = 44;
+const RIGHT: isize = 792;
+const BOTTOM: isize = 412;
+const APART: isize = 19;
+/// Where the key starts.
+const KEY: isize = 452;
+
+pub const BAD_EMBEDDING: u8 = 24;
+pub const BAD_BOX: u8 = 23;
+
+/// The chart as data: what the figure draws and what the tables print.
+#[derive(Drop)]
+pub struct Chart {
+    /// The placed repositories, as places in the snapshot's list.
+    pub placed: Vec<usize>,
+    pub families: Vec<usize>,
+    pub recent: Vec<bool>,
+    pub points: Vec<Point>,
+    pub names: Vec<Placed>,
+    /// How many placed repositories each family has.
+    pub counts: Vec<usize>,
+    pub recent_count: usize,
+}
+
+fn is_pinned(profile: &Profile, repo: &Repo) -> bool {
+    for project in profile.projects.as_slice() {
+        if text::is_same(text::after_slash(project.repository.as_slice()), repo.name.as_slice()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Whether the first of two repositories gets its name before the second: more stars, then the newer push,
+/// then the order of the list.
+fn outranks(first: &Repo, second: &Repo) -> bool {
+    if first.stars != second.stars {
+        return first.stars > second.stars;
+    }
+    text::is_before(second.pushed.as_slice(), first.pushed.as_slice())
+}
+
+/// The order in which names are tried: the pinned projects as the profile lists them, then the rest by rank.
+fn naming_order(profile: &Profile, repos: &[Repo], placed: &[usize]) -> Vec<usize> {
+    let mut order: Vec<usize> = Vec::new();
+    for project in profile.projects.as_slice() {
+        let mut i = 0;
+        while i < placed.len() {
+            if text::is_same(text::after_slash(project.repository.as_slice()), repos[placed[i]].name.as_slice()) {
+                order.push(i);
+            }
+            i += 1;
+        }
+    }
+    let pinned = order.len();
+    let mut i = 0;
+    while i < placed.len() {
+        if !is_pinned(profile, &repos[placed[i]]) {
+            order.push(i);
+            let mut at = order.len() - 1;
+            while at > pinned && outranks(&repos[placed[order[at]]], &repos[placed[order[at - 1]]]) {
+                let held = order[at];
+                order[at] = order[at - 1];
+                order[at - 1] = held;
+                at -= 1;
+            }
+        }
+        i += 1;
+    }
+    order
+}
+
+/// Each point's place on the ring that the embedding starts from: by family, then in the list's order.
+fn ring_order(families: &[usize]) -> Vec<usize> {
+    let mut order = Vec::new();
+    for _ in families {
+        order.push(0);
+    }
+    let mut next = 0;
+    let mut family = 0;
+    while family < 6 {
+        let mut i = 0;
+        while i < families.len() {
+            if families[i] == family {
+                order[i] = next;
+                next += 1;
+            }
+            i += 1;
+        }
+        family += 1;
+    }
+    order
+}
+
+/// The chart's data, or the exit status of the rule that stopped it.
+pub fn chart(profile: &Profile, snapshot: &Snapshot) -> Result<Chart, u8> {
+    let repos = snapshot.repos.as_slice();
+    let all = derive::families(profile, snapshot);
+    let mut placed = Vec::new();
+    let mut families = Vec::new();
+    let mut recent = Vec::new();
+    let mut counts = Vec::new();
+    let mut recent_count = 0;
+    let mut i = 0;
+    while i < 6 {
+        counts.push(0usize);
+        i += 1;
+    }
+    i = 0;
+    while i < repos.len() {
+        if derive::is_placed(&repos[i]) {
+            placed.push(i);
+            families.push(all[i]);
+            counts[all[i]] += 1;
+            let is_recent = derive::is_recent(&repos[i], snapshot.today);
+            if is_recent {
+                recent_count += 1;
+            }
+            recent.push(is_recent);
+        }
+        i += 1;
+    }
+    let masks = sim::masks(repos, placed.as_slice());
+    let Some(found) = embed::embed(masks.as_slice(), ring_order(families.as_slice()).as_slice()) else {
+        return Err(BAD_EMBEDDING);
+    };
+    let mut points = found;
+    embed::fit(&mut points, LEFT, TOP, RIGHT, BOTTOM);
+    embed::spread(&mut points, APART, LEFT, TOP, RIGHT, BOTTOM);
+    let mut widths = Vec::new();
+    for &at in placed.as_slice() {
+        widths.push(figure::label_width(repos[at].name.as_slice(), figure::BODY, 0));
+    }
+    let frame = Box { x: 80, y: 80, w: (WIDTH as isize) * 10 - 160, h: (KEY - 4) * 10 - 80 };
+    let order = naming_order(profile, repos, placed.as_slice());
+    let names = label::place(points.as_slice(), widths.as_slice(), order.as_slice(), figure::BODY, &frame);
+    // No name may cover another name or another repository's mark, and each mark stays in the frame.
+    for point in points.as_slice() {
+        if point.x < LEFT || point.x > RIGHT || point.y < TOP || point.y > BOTTOM {
+            return Err(BAD_BOX);
+        }
+    }
+    let mut a = 0;
+    while a < names.len() {
+        let mut b = a + 1;
+        while b < names.len() {
+            if figure::meets(&names[a].taken, &names[b].taken) {
+                return Err(BAD_BOX);
+            }
+            b += 1;
+        }
+        a += 1;
+    }
+    Ok(Chart { placed, families, recent, points, names, counts, recent_count })
+}
+
+/// The role that draws a family.
+fn hue(family: usize) -> usize {
+    match family {
+        0 => palette::MARK,
+        1 => palette::THIRD,
+        2 => palette::SECOND,
+        3 => palette::NOW,
+        _ => palette::SOFT,
+    }
+}
+
+fn push_point(data: &mut Vec<u8>, letter: u8, x: isize, y: isize) {
+    data.push(letter);
+    text::push_tenths(data, x);
+    data.push(b' ');
+    text::push_tenths(data, y);
+}
+
+/// A family's shape at a point, 12 across: a disc, a square, a triangle, a diamond, a plus or an open ring.
+fn shape(figure: &mut Figure, family: usize, x: isize, y: isize, edge: isize) {
+    let role = hue(family);
+    let cx = x * 10;
+    let cy = y * 10;
+    let mut data = Vec::new();
+    match family {
+        0 => figure.disc(x, y, 58, role, edge),
+        1 => {
+            push_point(&mut data, b'M', cx - 52, cy - 52);
+            data.extend_from_slice(b"h10.4v10.4h-10.4Z");
+            figure.shape(data.as_slice(), role, 100, edge);
+        }
+        2 => {
+            push_point(&mut data, b'M', cx, cy - 65);
+            push_point(&mut data, b'L', cx + 65, cy + 50);
+            push_point(&mut data, b'L', cx - 65, cy + 50);
+            data.push(b'Z');
+            figure.shape(data.as_slice(), role, 100, edge);
+        }
+        3 => {
+            push_point(&mut data, b'M', cx, cy - 70);
+            push_point(&mut data, b'L', cx + 65, cy);
+            push_point(&mut data, b'L', cx, cy + 70);
+            push_point(&mut data, b'L', cx - 65, cy);
+            data.push(b'Z');
+            figure.shape(data.as_slice(), role, 100, edge);
+        }
+        4 => {
+            push_point(&mut data, b'M', cx - 20, cy - 60);
+            data.extend_from_slice(b"h4v4h4v4h-4v4h-4v-4h-4v-4h4Z");
+            figure.shape(data.as_slice(), role, 100, edge);
+        }
+        _ => figure.ring(x, y, 38, role, 18),
+    }
+}
+
+/// What the figure shows, as text: each family's count and each printed name.
+pub fn describe(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Vec<u8> {
+    let mut line = Vec::new();
+    text::push_number(&mut line, chart.placed.len());
+    line.extend_from_slice(b" public repositories, placed by shared topics and language.");
+    let mut family = 0;
+    for row in profile.families.as_slice() {
+        line.push(b' ');
+        line.extend_from_slice(row.name.as_slice());
+        line.extend_from_slice(b": ");
+        text::push_number(&mut line, chart.counts[family]);
+        line.push(b'.');
+        family += 1;
+    }
+    line.extend_from_slice(b" Pushed in the last 30 days: ");
+    text::push_number(&mut line, chart.recent_count);
+    line.extend_from_slice(b". Named on the chart:");
+    for name in chart.names.as_slice() {
+        line.push(b' ');
+        line.extend_from_slice(snapshot.repos[chart.placed[name.at]].name.as_slice());
+        line.push(b'.');
+    }
+    line
+}
+
+/// The key under the chart: the count, a bar split by family, each family's shape and name, and a note.
+fn key(figure: &mut Figure, profile: &Profile, chart: &Chart) {
+    let total = chart.placed.len();
+    let mut caption = Vec::new();
+    text::push_number(&mut caption, total);
+    caption.extend_from_slice(b" public repositories, placed by shared topics and language");
+    figure.small(16, KEY + 10, figure::START, palette::SOFT, caption.as_slice());
+    let mut x: isize = 16;
+    let mut family = 0;
+    while family < 6 {
+        let wide = (808 * chart.counts[family] / total) as isize;
+        if wide > 2 {
+            figure.rect(x, KEY + 20, wide - 2, 8, 0, hue(family), if family == 5 { 45 } else { 100 });
+        }
+        x += wide;
+        family += 1;
+    }
+    x = 16;
+    family = 0;
+    for row in profile.families.as_slice() {
+        if chart.counts[family] > 0 {
+            let mut name = text::copy(row.short.as_slice());
+            name.push(b' ');
+            text::push_number(&mut name, chart.counts[family]);
+            shape(figure, family, x + 6, KEY + 48, 0);
+            let taken = figure.label(x + 18, KEY + 52, figure::BODY, 400, figure::START, palette::INK, name.as_slice(), 0);
+            x += 18 + taken.w / 10 + 20;
+        }
+        family += 1;
+    }
+    figure.ring(22, KEY + 68, 60, palette::NOW, 15);
+    let mut note = text::copy(b"pushed in the last 30 days: ");
+    text::push_number(&mut note, chart.recent_count);
+    note.extend_from_slice(b". Lines are levels of density. Across and down carry no meaning.");
+    figure.label(34, KEY + 72, figure::BODY, 400, figure::START, palette::SOFT, note.as_slice(), 0);
+}
+
+/// The figure. Its `fits` says whether every label stays on the canvas.
+pub fn draw(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Figure {
+    let mut figure = Figure::new(WIDTH, HEIGHT, b"Repositories", describe(profile, snapshot, chart).as_slice());
+    figure.ground();
+    for point in chart.points.as_slice() {
+        figure.glow(point.x, point.y, field::REACH);
+    }
+    let grid = field::density(chart.points.as_slice(), WIDTH as isize, KEY - 6);
+    figure.is_round = true;
+    figure.stroke(field::contour(&grid, grid.peak * 5 / 100).as_slice(), palette::MARK, 30, 10);
+    figure.stroke(field::contour(&grid, grid.peak * 18 / 100).as_slice(), palette::MARK, 42, 14);
+    figure.stroke(field::contour(&grid, grid.peak * 38 / 100).as_slice(), palette::MARK, 56, 10);
+    figure.stroke(field::contour(&grid, grid.peak * 62 / 100).as_slice(), palette::MARK, 72, 14);
+    figure.is_round = false;
+    let mut i = 0;
+    while i < chart.points.len() {
+        let point = &chart.points[i];
+        if chart.recent[i] {
+            figure.class = figure::PULSE;
+            figure.ring(point.x, point.y, 105, palette::NOW, 15);
+            figure.class = figure::PLAIN;
+        }
+        shape(&mut figure, chart.families[i], point.x, point.y, 15);
+        i += 1;
+    }
+    for name in chart.names.as_slice() {
+        let repo = &snapshot.repos[chart.placed[name.at]];
+        let weight = if is_pinned(profile, repo) { 700 } else { 400 };
+        figure.label(name.x, name.y, figure::BODY, weight, name.anchor, palette::INK, repo.name.as_slice(), 0);
+    }
+    key(&mut figure, profile, chart);
+    figure
+}

@@ -34,5 +34,13 @@ refused "an image with a space before its address" "in another form" append READ
 refused "an image that is not here" "which is not here" append README.md '<img src="img/none.svg">'
 refused "a figure that is not XML" "is not XML" append img/work-light.svg '<svg>'
 refused "a figure with a script" "holds <script" sed -i 's|</svg>|<script/></svg>|' img/work-light.svg
+refused "a figure that loads a font" "holds @font-face" sed -i 's|</svg>|<style>@font-face{}</style></svg>|' img/map-dark.svg
+refused "a figure that points at a file" "points outside itself" sed -i '0,/fill="[^"]*"/s//fill="url(x.svg#g)"/' img/year-light.svg
+refused "a chip with a link" "holds href" sed -i 's|<circle |<circle href="x" |' img/chips/blog-light.svg
 refused "a dark figure with another shape" "with the colours swapped" sed -i '0,/<line /s//<line id="x" /' img/work-dark.svg
+refused "a dark chip with another label" "with the colours swapped" sed -i 's|>Blog<|>Blag<|' img/chips/blog-dark.svg
+refused "a figure with no ground" "does not start with its ground" sed -i '0,/<rect [^>]*>/s///' img/upstream-light.svg
+refused "a figure with one scheme" "has no dark file" rm img/learning-dark.svg
+refused "a figure that moves for every reader" "no rule for reduced motion" sed -i 's|@media (prefers-reduced-motion:reduce){[^<]*</style>|</style>|' img/hello-light.svg
+refused "a chart that names a repository the snapshot lacks" "is no public repository" sed -i 's|>quickchpl<|>quietchpl<|' img/map-light.svg img/map-dark.svg
 refused "another photo" "the photo is not the one" append img/heron.png 'x'
