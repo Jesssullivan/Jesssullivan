@@ -1,0 +1,62 @@
+//! A chip: a small pill with a dot, a label and for some a value. Each chip is its own picture, so that each can
+//! be its own link.
+
+use alloc::vec::Vec;
+
+use kit::figure;
+use kit::figure::Figure;
+use kit::palette;
+use kit::text;
+
+use crate::model::Chip;
+
+pub const HEIGHT: usize = 24;
+
+/// A text's width in whole units at the chip's size, rounded up.
+fn wide(label: &[u8]) -> isize {
+    (figure::label_width(label, figure::BODY, 0) + 9) / 10
+}
+
+/// The chip's width: 32 and the label, and 18 and the value if it has one.
+pub fn width(chip: &Chip) -> usize {
+    let mut width = 32 + wide(chip.label.as_slice());
+    if chip.value.len() > 0 {
+        width += 18 + wide(chip.value.as_slice());
+    }
+    width as usize
+}
+
+/// The label, and the value after a colon if there is one. It is the picture's alt text too.
+pub fn describe(chip: &Chip) -> Vec<u8> {
+    let mut line = text::copy(chip.label.as_slice());
+    if chip.value.len() > 0 {
+        line.extend_from_slice(b": ");
+        line.extend_from_slice(chip.value.as_slice());
+    }
+    line
+}
+
+pub fn draw(chip: &Chip) -> Figure {
+    let width = width(chip);
+    let mut figure = Figure::new(width, HEIGHT, describe(chip).as_slice(), describe(chip).as_slice());
+    let full = width as isize;
+    figure.rect(0, 0, full, 24, 12, palette::GROUND, 100);
+    let split = 26 + wide(chip.label.as_slice());
+    if chip.value.len() > 0 {
+        // The value stands on a tint of the chip's hue, which fills the pill's right end.
+        let mut data = Vec::new();
+        data.push(b'M');
+        text::push_number(&mut data, split as usize);
+        data.extend_from_slice(b" 1h");
+        text::push_number(&mut data, (full - split - 12) as usize);
+        data.extend_from_slice(b"a11 11 0 0 1 0 22h-");
+        text::push_number(&mut data, (full - split - 12) as usize);
+        data.push(b'Z');
+        figure.shape(data.as_slice(), chip.hue, 22, 0);
+        figure.label(split + 8, 16, figure::BODY, 400, figure::START, palette::INK, chip.value.as_slice(), 0);
+    }
+    figure.frame(5, 5, full * 10 - 10, 230, 115, chip.hue, 10);
+    figure.disc(12, 12, 30, chip.hue, 0);
+    figure.label(20, 16, figure::BODY, 700, figure::START, palette::INK, chip.label.as_slice(), 0);
+    figure
+}

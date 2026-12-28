@@ -1,0 +1,130 @@
+//! Puts names beside the chart's marks so that no name covers another name or another repository's mark.
+
+use alloc::vec::Vec;
+
+use kit::figure;
+use kit::figure::Box;
+
+use crate::embed::Point;
+
+/// Half of the square that a mark keeps clear, in units.
+pub const CLEAR: isize = 8;
+/// How far past that square a name starts, beside a plain mark and beside a ringed one. The ring is 11 units out.
+const BESIDE: isize = 4;
+const BESIDE_RING: isize = 8;
+/// At most this many names are printed by rank. A mark that stands alone gets its name past that count. The
+/// table under the chart holds every one.
+pub const MOST: usize = 16;
+/// A mark stands alone if no other is within this many units of it across and down.
+const ALONE: isize = 40;
+
+/// A name that found a place: which point it names, where its text stands and the box that it takes.
+#[derive(Drop)]
+pub struct Placed {
+    pub at: usize,
+    pub x: isize,
+    pub y: isize,
+    pub anchor: usize,
+    pub taken: Box,
+}
+
+/// The box that a mark keeps clear, in tenths.
+pub fn mark_box(point: &Point) -> Box {
+    Box { x: (point.x - CLEAR) * 10, y: (point.y - CLEAR) * 10, w: CLEAR * 20, h: CLEAR * 20 }
+}
+
+fn is_free(taken: &Box, at: usize, points: &[Point], placed: &[Placed], frame: &Box) -> bool {
+    if taken.x < frame.x || taken.y < frame.y || taken.x + taken.w > frame.x + frame.w || taken.y + taken.h > frame.y + frame.h {
+        return false;
+    }
+    let mut i = 0;
+    while i < points.len() {
+        if i != at && figure::meets(taken, &mark_box(&points[i])) {
+            return false;
+        }
+        i += 1;
+    }
+    for other in placed {
+        if figure::meets(taken, &other.taken) {
+            return false;
+        }
+    }
+    true
+}
+
+/// A name's box with a little room around it, in tenths.
+fn roomy(x: isize, y: isize, size: usize, anchor: usize, width: isize) -> Box {
+    let tight = figure::label_box(x * 10, y * 10, size, anchor, width);
+    Box { x: tight.x - 20, y: tight.y - 10, w: tight.w + 40, h: tight.h + 20 }
+}
+
+fn is_named(placed: &[Placed], at: usize) -> bool {
+    for other in placed {
+        if other.at == at {
+            return true;
+        }
+    }
+    false
+}
+
+/// The points of the order that stand alone: no other mark is within `ALONE` units of them across and down.
+pub fn alone(points: &[Point], order: &[usize]) -> Vec<usize> {
+    let mut found = Vec::new();
+    for &at in order {
+        let mut is_alone = true;
+        let mut i = 0;
+        while i < points.len() {
+            let across = if points[i].x > points[at].x { points[i].x - points[at].x } else { points[at].x - points[i].x };
+            let down = if points[i].y > points[at].y { points[i].y - points[at].y } else { points[at].y - points[i].y };
+            if i != at && across < ALONE && down < ALONE {
+                is_alone = false;
+            }
+            i += 1;
+        }
+        if is_alone {
+            found.push(at);
+        }
+    }
+    found
+}
+
+/// Adds names to those already placed, until there are `most`. It tries each point in the order given, and for
+/// each the right, the left, above and below. `widths` holds each name's width in tenths, and `ringed` says which
+/// marks have a ring. The frame is in tenths.
+pub fn place(points: &[Point], widths: &[isize], ringed: &[bool], order: &[usize], size: usize, frame: &Box, most: usize, named: Vec<Placed>) -> Vec<Placed> {
+    let mut placed = named;
+    for &at in order {
+        if placed.len() >= most {
+            break;
+        }
+        let x = points[at].x;
+        let y = points[at].y;
+        let width = widths[at];
+        let beside = if ringed[at] { BESIDE_RING } else { BESIDE };
+        let reach = CLEAR + beside;
+        let mut slot = if is_named(placed.as_slice(), at) { 4 } else { 0 };
+        while slot < 4 {
+            let mut tx = x;
+            let mut ty = y + 4;
+            let mut anchor = figure::MIDDLE;
+            if slot == 0 {
+                tx = x + reach;
+                anchor = figure::START;
+            } else if slot == 1 {
+                tx = x - reach;
+                anchor = figure::END;
+            } else if slot == 2 {
+                ty = y - reach - 1;
+            } else {
+                ty = y + reach + 9;
+            }
+            let taken = roomy(tx, ty, size, anchor, width);
+            if is_free(&taken, at, points, placed.as_slice(), frame) {
+                placed.push(Placed { at, x: tx, y: ty, anchor, taken });
+                break;
+            }
+            slot += 1;
+        }
+    }
+    placed
+}

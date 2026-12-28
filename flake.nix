@@ -80,34 +80,42 @@
         ${compiler}
         cp -r ${library}/work ${library}/cache .
         chmod -R u+w work cache
-        compile profile ${./src}/main.rt page=${./page/src}/lib.rt
+        compile profile ${./src}/main.rt page=${./page/src}/lib.rt kit=${./kit/src}/lib.rt
         install -D program $out/bin/profile
       '';
 
       # The repository as a build sees it: the data, the photo and the scripts, with nothing that was printed.
-      # page/check.sh finds the proof assistant and its library through two variables.
+      # The checks find the proof assistant and its library through two variables. The program makes no folder,
+      # so the two that it writes into are made here.
       layout = ''
-        mkdir -p root/img
+        mkdir -p root/img/chips root/built
         cp -r ${./data} root/data
         cp -r ${./page} root/page
+        cp -r ${./figure} root/figure
         cp -r ${./tools} root/tools
         cp -r ${./os} root/os
+        cp -r ${./kit} root/kit
         cp -r ${./src} root/src
         cp ${./img/heron.png} root/img/heron.png
+        cp ${./kit.lock.json} root/kit.lock.json
         chmod -R u+w root
-        patchShebangs root/page root/tools > /dev/null
+        patchShebangs root/page root/figure root/tools > /dev/null
         export HOME=$PWD LC_ALL=C ANTT=${antt}/bin/antt ANTT_LIBRARY=${tree}/antt/lib
         cd root
       '';
 
-      # The page: README.md, its segments and its figures. AnTT has to accept it before it is an output.
+      # The page: README.md, its segments, its figures and the day's certificate. AnTT has to accept the page
+      # and the certificate before they are an output.
       page = sealed "profile-page" [ pkgs.jq ] ''
         ${layout}
         ${program}/bin/profile
         page/check.sh
-        mkdir -p $out/img
+        figure/check.sh
+        mkdir -p $out/img/chips $out/built
         cp README.md segments.json $out
         cp img/*.svg $out/img
+        cp img/chips/*.svg $out/img/chips
+        cp built/Built.antt $out/built
       '';
 
       # A test of the built page. It runs in the layout, with the page's files in place.
@@ -127,21 +135,32 @@
           runtimeInputs = [ pkgs.coreutils pkgs.curl pkgs.findutils pkgs.gnugrep pkgs.gnused pkgs.jq ];
           text = builtins.readFile ./tools/import.sh;
         };
+        # The day's refresh, for a timer on a host of hers. It finds nix and gh on the host's own PATH.
+        daily = pkgs.writeShellApplication {
+          name = "daily";
+          runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.git pkgs.gnugrep pkgs.gnused pkgs.jq ];
+          text = builtins.readFile ./tools/daily.sh;
+        };
       };
 
       checks.${system} = {
         inherit page;
 
-        # The committed page, segments and figures are the build's output, byte for byte, with none added or missing.
+        # The committed page, segments, figures and certificate are the build's output, byte for byte, with none added or missing.
         committed = sealed "check-committed" [ ] ''
           diff -u ${./README.md} ${page}/README.md
           diff ${./segments.json} ${page}/segments.json
           diff -r --exclude=heron.png ${./img} ${page}/img
+          diff -r ${./built} ${page}/built
           touch $out
         '';
 
         # AnTT refuses a page with an added link, a spec that writes a link and an address that the data lacks.
-        proof-refusals = test "proof-refusals" [ pkgs.jq ] "page/refusals.sh";
+        # It refuses a certificate whose boxes meet, whose year does not add up or whose ink is faint.
+        proof-refusals = test "proof-refusals" [ pkgs.jq ] ''
+          page/refusals.sh
+          figure/refusals.sh
+        '';
 
         # The program stops with the rule's own status on each broken rule, and writes nothing.
         refusals = test "refusals" [ pkgs.jq ] "tools/refusals.sh ${program}/bin/profile";
@@ -158,9 +177,19 @@
           tools/refusals.sh "$PWD/twin"
         '';
 
+        # The day's recipe commits the snapshot and the built files alone, and refuses the rest. The read stops
+        # on part of an answer and leaves the snapshot as it was.
+        daily = test "daily" [ pkgs.git pkgs.jq ] ''
+          tools/daily-refusals.sh
+          tools/import-refusals.sh
+        '';
+
+        # The kit's lock is the lock of the kit's files.
+        kit-lock = test "kit-lock" [ pkgs.jq ] "tools/kit-lock.sh";
+
         scripts = sealed "check-scripts" [ pkgs.actionlint pkgs.shellcheck ] ''
           cp -r ${./.github} .github
-          cp -r ${./nix} ${./page} ${./tools} .
+          cp -r ${./nix} ${./page} ${./figure} ${./tools} .
           actionlint .github/workflows/*.yml
           find . -name '*.sh' -print0 | xargs -0 shellcheck
           touch $out

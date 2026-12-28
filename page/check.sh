@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Has AnTT check that README.md is the page that specs/Lib.antt describes for segments.json, and that its links
-# are the addresses of the link segments, in order. It then tests that each of those addresses is in the data.
-# Usage: page/check.sh [SEGMENTS [PAGE [DATA]]], with ANTT naming the proof assistant and ANTT_LIBRARY its library.
+# are the addresses of the link segments, in order. It then tests that each of those addresses is in the two data files.
+# Usage: page/check.sh [SEGMENTS [PAGE [DATA [SNAPSHOT]]]], with ANTT naming the proof assistant and ANTT_LIBRARY its library.
 # PAGE_SPEC names another spec to check against, which page/refusals.sh uses.
 # Trusted: this script, jq, od, Bash and AnTT.
 set -euo pipefail
@@ -10,6 +10,7 @@ root=$(dirname "$here")
 segments=$(realpath "${1:-$root/segments.json}")
 page=$(realpath "${2:-$root/README.md}")
 data=$(realpath "${3:-$root/data/profile.json}")
+snapshot=$(realpath "${4:-$root/data/snapshot.json}")
 antt=${ANTT:?name the antt executable}
 library=${ANTT_LIBRARY:?name the folder antt/lib of the Rattle source}
 work=${PAGE_CHECK_WORK:-$(mktemp -d)}
@@ -49,11 +50,14 @@ printf 'from Prim.Native.Nat use ℕ\nfrom std.List use List, [], ◌∷◌\n\na
   "$(od -An -v -tu1 "$page" | xargs | sed 's/ /, /g')" > "$work/src/Output.antt"
 "$antt" check --no-cache "$work/src"
 
-# Each link's address is one that the data file gives: a row of links, a project or a merged pull request.
-jq -e --slurpfile data "$data" '
-  ($data[0] | [.links[].url]
-    + [.projects[] | "https://github.com/" + .repository]
-    + [.upstream[] | "https://github.com/\(.repository)/pull/\(.number)"]) as $known
+# Each link's address is one that the data gives: a row of links, a chip, a public repository of the snapshot,
+# a merged pull request or a post.
+jq -e --slurpfile data "$data" --slurpfile snapshot "$snapshot" '
+  ($data[0] | [.links[].url] + [.chips[].url | select(. != null)]
+    + ($data[0].person.login as $login | $snapshot[0]
+      | [.repos[] | select(.visibility == "public") | "https://github.com/\($login)/\(.name)"]
+        + [.merges[] | "https://github.com/\(.repository)/pull/\(.number)"]
+        + [.posts[].url])) as $known
   | [.[] | select(has("link")) | .link.address] | all(. as $address | $known | index($address) != null)' \
-  "$segments" > /dev/null || { echo "a link on the page is not in $data" >&2; exit 1; }
+  "$segments" > /dev/null || { echo "a link on the page is not in $data or $snapshot" >&2; exit 1; }
 echo "page/check.sh: accepted"

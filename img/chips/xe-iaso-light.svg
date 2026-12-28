@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83" height="24" viewBox="0 0 83 24" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<title>Xe Iaso</title>
+<desc>Xe Iaso</desc>
+<rect x="0" y="0" width="83" height="24" rx="12" fill="#ffffff"/>
+<rect x="0.5" y="0.5" width="82" height="23" rx="11.5" fill="none" stroke="#a37a20" stroke-width="1"/>
+<circle cx="12" cy="12" r="3" fill="#a37a20"/>
+<text x="20" y="16" font-size="12" font-weight="700" fill="#20354a" textLength="50.4" lengthAdjust="spacing">Xe Iaso</text>
+</svg>

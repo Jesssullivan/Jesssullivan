@@ -1,12 +1,12 @@
 {
-  "schema": 1,
-  "as_of": "2026-12-27",
+  "schema": 2,
   "person": {
     "name": "Jess Sullivan",
     "pronouns": "she/they",
     "by": [
       "https://xoxd.ai/people/"
-    ]
+    ],
+    "login": "Jesssullivan"
   },
   "photo": {
     "path": "img/heron.png",
@@ -17,6 +17,15 @@
       "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/header_image.png"
     ]
   },
+  "hosts": [
+    "github.com",
+    "xoxd.ai",
+    "transscendsurvival.org",
+    "greatfallstoolbus.org",
+    "www.eff.org",
+    "www.erininthemorning.com",
+    "theonion.com"
+  ],
   "links": [
     {
       "id": "laboratories",
@@ -83,8 +92,238 @@
       "label": "Rattle",
       "url": "https://github.com/anthropics/rattle",
       "seen": "2026-12-27"
+    },
+    {
+      "id": "cv",
+      "label": "transscendsurvival.org/cv",
+      "url": "https://transscendsurvival.org/cv",
+      "seen": "2026-12-28"
     }
   ],
+  "typing": {
+    "lines": [
+      "Full Stack Engineer | DevSecOps | Agent Orchestration | ML/HPC",
+      "Chapel | Haskell | Python | TypeScript | SvelteKit | Go",
+      "C++ | R | Zig | Nix | Rust SIMD | Futhark | Emacs Lisp",
+      "Computer Vision | Fine-Grained Classification | WASM Inference",
+      "K8s | Ansible | GitLab CI | Apache Solr | Bazel",
+      "Global DNS | k8gb | CoreDNS | NAT Punching | MetalLB",
+      "GIS | Cartography | Remote Sensing | R | QGIS",
+      "LangChain | LangGraph | pgvector | vLLM | Custom Embeddings",
+      "Multilocal Orchestration | RKE2 | Rancher | OpenTofu",
+      "3D Printing | OpenSCAD | Fusion 360 | Arduino | RPi",
+      "TensorFlow | NumPy | Pandas | Flask | Docker | WebAssembly",
+      "9-String Guitar | 12-String Acoustic | Rotary Yamaha Organ",
+      "ACME Certs | SAML | KeePassXC | SearXNG | Caddy",
+      "Photography | Mass Audubon | Goth Nights | Bagel Baker",
+      "Merlin Sound ID | Birder | Musician | Baker | Bard"
+    ],
+    "by": [
+      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+    ],
+    "seen": "2026-12-28"
+  },
+  "chips": [
+    {
+      "id": "blog",
+      "group": "find",
+      "label": "Blog",
+      "value": "transscendsurvival.org",
+      "hue": "mark",
+      "url": "https://transscendsurvival.org",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "cv",
+      "group": "find",
+      "label": "CV",
+      "value": "web and PDF",
+      "hue": "third",
+      "url": "https://transscendsurvival.org/cv",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "sponsor",
+      "group": "find",
+      "label": "Sponsor",
+      "value": "Jesssullivan",
+      "hue": "fourth",
+      "url": "https://github.com/sponsors/Jesssullivan",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "xoxd",
+      "group": "find",
+      "label": "xoxd.ai",
+      "value": null,
+      "hue": "fourth",
+      "url": "https://xoxd.ai/",
+      "by": [
+        "https://xoxd.ai/"
+      ]
+    },
+    {
+      "id": "ask",
+      "group": "ask",
+      "label": "Ask me a question",
+      "value": "why are you so cool?",
+      "hue": "now",
+      "url": "https://github.com/Jesssullivan/Jesssullivan/issues/new?title=Why+are+you+so+cool%3F&body=%F0%9F%A4%94+No+but+seriously+though...&labels=question",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "hire",
+      "group": "ask",
+      "label": "Hire me",
+      "value": "I have budget",
+      "hue": "third",
+      "url": "https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I%27d+like+to+hire+you&body=Hi+Jess%21%0A%0AWe+have+a+role+that+might+interest+you...%0A%0A**Company%3A**+%0A**Role%3A**+%0A**Compensation%3A**+&labels=opportunity",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "work",
+      "group": "ask",
+      "label": "Work for me",
+      "value": "let's build together",
+      "hue": "second",
+      "url": "https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I+want+to+work+with+you&body=Hi+Jess%21%0A%0AI+saw+your+work+and+I%27d+love+to+collaborate...%0A%0A**About+me%3A**+%0A**What+I+bring%3A**+&labels=collaboration",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "bitbanger",
+      "group": "tag",
+      "label": "bitbanger",
+      "value": null,
+      "hue": "soft",
+      "url": null,
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "nat-wanderer",
+      "group": "tag",
+      "label": "NAT wanderer",
+      "value": null,
+      "hue": "mark",
+      "url": null,
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "sillygoose",
+      "group": "tag",
+      "label": "sillygoose",
+      "value": null,
+      "hue": "second",
+      "url": null,
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ]
+    },
+    {
+      "id": "the-compiler",
+      "group": "supports",
+      "label": "The-Compiler",
+      "value": null,
+      "hue": "now",
+      "url": "https://github.com/The-Compiler",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "xe-iaso",
+      "group": "supports",
+      "label": "Xe Iaso",
+      "value": null,
+      "hue": "now",
+      "url": "https://github.com/Xe",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "skeleton-labs",
+      "group": "supports",
+      "label": "Skeleton Labs",
+      "value": null,
+      "hue": "now",
+      "url": "https://github.com/skeletonlabs",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "purpl3f0x",
+      "group": "supports",
+      "label": "purpl3F0x",
+      "value": null,
+      "hue": "now",
+      "url": "https://github.com/purpl3F0x",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "eff",
+      "group": "supports",
+      "label": "EFF",
+      "value": null,
+      "hue": "now",
+      "url": "https://www.eff.org/",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "erin-in-the-morning",
+      "group": "supports",
+      "label": "Erin in the Morning",
+      "value": null,
+      "hue": "now",
+      "url": "https://www.erininthemorning.com/",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    },
+    {
+      "id": "the-onion",
+      "group": "supports",
+      "label": "The Onion",
+      "value": null,
+      "hue": "now",
+      "url": "https://theonion.com/",
+      "by": [
+        "https://transscendsurvival.org/cv"
+      ]
+    }
+  ],
+  "note": {
+    "heading": "Jess Sullivan / xoxd ^w^",
+    "bio": "Jess Sullivan is the firm's Principal Engineer, chief scientist and chief technology officer. Before xoxd.ai, Jess grew the Ithaca Generator (IG), a 501c3 makerspace into a highly successful, 200+ member institution, providing local incubation and R&D collaboration with Cornell and Ithaca College. Through Jess's vision, IG grew to serve as a valuable educational resource for libraries, k-12 schools and peer STEM orgs throughout the Finger Lakes region. Jess also ran Modern Alchemy, a successful board game bar in Ithaca, now closed, and led goth nights, historical and period events, art shows and retro gaming events and tournaments. Jess played an instrumental role in launching the D&M Makerspace at Plymouth State University, in collaboration with Artisan's Asylum Makerspace in Cambridge, MA, serving as the First Fellow and taught Intro to Electromechanics, as well as spearheading the lab's first suite of local tech startups in the area, including Adaptive Motorsport, a ventilator manufacturing initiative and a bare metal security coprocessor startup. As a dynamic staff member of Cornell, Jess built and launched Merlin Sound ID with the Cornell lab of ornithology, a globally acclaimed bird song ID application, leading major advancements in practical Machine Learning research and implementation. During her work with Cornell, Jess built and ran the fab lab of the Department of Landscape Architecture and taught graduate students advanced GIS programming and rapid iteration through experiment design and fabrication. Jess taught advanced GIS programming at Plymouth State University, in addition to founding the university's hacking club, for which she taught CAD/CAM and reverse engineering classes. Past clients for GIS, survey and lidar work include numerous New Hampshire towns, regional commissions, nonprofits, medical and police departments as well as the National Park Service.",
+    "bio_sha256": "9d8d7087a15e2746075236bcaf0306bd7e437241275b7be1f33a91f181af08f9",
+    "bio_by": "https://xoxd.ai/people/",
+    "role": "Principal Engineer, Founder",
+    "by": [
+      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md",
+      "https://xoxd.ai/people/"
+    ],
+    "seen": "2026-12-28"
+  },
   "sentences": [
     {
       "id": "t3",
@@ -95,37 +334,6 @@
         "https://xoxd.ai/"
       ],
       "seen": "2026-12-27"
-    },
-    {
-      "id": "t4",
-      "section": "top",
-      "text": "Jess is Founder, Principal Engineer, chief scientist and chief technology officer of xoxd.ai, in Lewiston, Maine.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/",
-        "https://xoxd.ai/"
-      ],
-      "seen": null
-    },
-    {
-      "id": "t5",
-      "section": "top",
-      "text": "She is an engineer, a musician and a birdwatcher.",
-      "kind": "restates",
-      "by": [
-        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md#L19"
-      ],
-      "seen": null
-    },
-    {
-      "id": "t6",
-      "section": "top",
-      "text": "xoxd is her long-standing hacker tag. The firm carries it as its name.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/"
-      ],
-      "seen": null
     },
     {
       "id": "t7",
@@ -149,92 +357,102 @@
       "seen": null
     },
     {
-      "id": "w1",
-      "section": "work",
-      "text": "Before xoxd.ai, Jess grew the Ithaca Generator, a 501c3 makerspace, to more than 200 members.",
-      "kind": "restates",
+      "id": "n1",
+      "section": "note",
+      "kind": "verbatim",
+      "text": "Full stack **engineer**, ***musician***, and *birdwatcher* based in ~~ipv6 squat space~~ New England (Lewiston, ME + Boston, MA). 🏡",
       "by": [
-        "https://xoxd.ai/people/"
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
       ],
-      "seen": null
+      "seen": "2026-12-28"
     },
     {
-      "id": "w2",
-      "section": "work",
-      "text": "At Cornell she built and launched Merlin Sound ID, a bird song ID application, with the Cornell Lab of Ornithology.",
-      "kind": "restates",
+      "id": "n2",
+      "section": "note",
+      "kind": "verbatim",
+      "text": "I build planet scale infrastructure tooling for fun, architect and enchant digital automata, hack upon compilers :thinking: I love learning new languages, futzing around with hardware, occasionally attempt to run businesses and maintain a *lot* of fun projects here and elsewhere.",
       "by": [
-        "https://xoxd.ai/people/"
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
       ],
-      "seen": null
+      "seen": "2026-12-28"
     },
     {
-      "id": "w3",
-      "section": "work",
-      "text": "She built and ran the fab lab of Cornell's Department of Landscape Architecture and taught graduate students advanced GIS programming.",
-      "kind": "restates",
+      "id": "n3",
+      "section": "note",
+      "kind": "verbatim",
+      "text": "Hey! I am always hacking, learning, building, reading, and tinkering. Day in, day out, this is what I do.",
       "by": [
-        "https://xoxd.ai/people/"
+        "https://transscendsurvival.org/about"
       ],
-      "seen": null
+      "seen": "2026-12-28"
     },
     {
-      "id": "w4",
-      "section": "work",
-      "text": "At Plymouth State University she was the First Fellow of the D&M Makerspace and taught Intro to Electromechanics.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/"
-      ],
-      "seen": null
-    },
-    {
-      "id": "w5",
-      "section": "work",
-      "text": "She also taught advanced GIS programming there, founded the hacking club and taught CAD/CAM and reverse engineering.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/"
-      ],
-      "seen": null
-    },
-    {
-      "id": "w6",
-      "section": "work",
-      "text": "She ran Modern Alchemy, a board game bar in Ithaca, now closed.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/"
-      ],
-      "seen": null
-    },
-    {
-      "id": "w7",
-      "section": "work",
-      "text": "Past clients for GIS, survey and lidar work include New Hampshire towns, regional commissions and nonprofits. They also include medical and police departments and the National Park Service.",
-      "kind": "restates",
-      "by": [
-        "https://xoxd.ai/people/"
-      ],
-      "seen": null
-    },
-    {
-      "id": "w8",
-      "section": "work",
-      "text": "The full bio is at {people}.",
+      "id": "n4",
+      "section": "note",
       "kind": "own",
+      "text": "The founder bio, as xoxd.ai prints it",
       "by": [
         "https://xoxd.ai/people/"
       ],
       "seen": null
     },
     {
-      "id": "c1",
-      "section": "code",
+      "id": "n5",
+      "section": "note",
+      "kind": "own",
+      "text": "xoxd.ai prints this bio at {people}.",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "n6",
+      "section": "note",
+      "text": "xoxd is her long-standing hacker tag. The firm carries it as its name.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "r1",
+      "section": "repositories",
+      "kind": "own",
+      "text": "Each mark is one of her public repositories. Two that share topics and a language sit close together, and the lines show where they crowd.",
+      "by": [
+        "https://github.com/Jesssullivan?tab=repositories"
+      ],
+      "seen": null
+    },
+    {
+      "id": "r2",
+      "section": "repositories",
+      "kind": "own",
+      "text": "A ring marks a push in the last 30 days. Across and down have no meaning of their own, and the chart can rearrange when a repository is added.",
+      "by": [
+        "https://github.com/Jesssullivan?tab=repositories"
+      ],
+      "seen": null
+    },
+    {
+      "id": "r3",
+      "section": "repositories",
+      "kind": "own",
       "text": "Some of the repositories under her account.",
-      "kind": "own",
       "by": [
         "https://github.com/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "r4",
+      "section": "repositories",
+      "kind": "own",
+      "text": "Every repository on the chart",
+      "by": [
+        "https://github.com/Jesssullivan?tab=repositories"
       ],
       "seen": null
     },
@@ -262,6 +480,66 @@
         "https://github.com/Plan-Vert/open-letter/pull/191",
         "https://github.com/rspamd/rspamd/pull/5923",
         "https://github.com/shikijs/textmate-grammars-themes/pull/203"
+      ],
+      "seen": null
+    },
+    {
+      "id": "y1",
+      "section": "year",
+      "kind": "own",
+      "text": "Contributions by day, as her public GitHub calendar counts them. The calendar counts work in private repositories and names none of it.",
+      "by": [
+        "https://github.com/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "y2",
+      "section": "year",
+      "kind": "own",
+      "text": "The day's refresh of this page is a commit in her name, so each day that it runs counts as a day active.",
+      "by": [
+        "https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference"
+      ],
+      "seen": null
+    },
+    {
+      "id": "p1",
+      "section": "writing",
+      "kind": "own",
+      "text": "Her five newest posts on {blog}.",
+      "by": [
+        "https://transscendsurvival.org"
+      ],
+      "seen": null
+    },
+    {
+      "id": "m1",
+      "section": "beyond",
+      "kind": "verbatim",
+      "text": "20+ years of guitar; currently play a custom 9-string electric made for me in NH and a 12-string acoustic. 25+ years of piano/organ; primarily on a rotary Yamaha organ these days.",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ],
+      "seen": "2026-12-28"
+    },
+    {
+      "id": "m2",
+      "section": "beyond",
+      "kind": "verbatim",
+      "text": "If there were no computers I'd probably be a baker, a minstrel or a bard.",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md"
+      ],
+      "seen": "2026-12-28"
+    },
+    {
+      "id": "s1",
+      "section": "beyond",
+      "kind": "own",
+      "text": "Sponsoring, as her CV page lists it.",
+      "by": [
+        "https://transscendsurvival.org/cv"
       ],
       "seen": null
     },
@@ -329,8 +607,8 @@
     {
       "id": "b1",
       "section": "build",
-      "text": "A program written in {rattle} prints this page and its figures from `data/profile.json`.",
       "kind": "own",
+      "text": "A program written in {rattle} prints this page and its figures from `data/profile.json` and `data/snapshot.json`.",
       "by": [
         "https://github.com/Jesssullivan/Jesssullivan"
       ],
@@ -359,7 +637,7 @@
     {
       "id": "b4",
       "section": "build",
-      "text": "Not proved: the program's own source. The compiler is a research preview and its front end is trusted.",
+      "text": "Not proved: the program's own source, and that the bytes of a figure match its certificate. The compiler is a research preview and its front end is trusted.",
       "kind": "own",
       "by": [
         "https://github.com/anthropics/rattle"
@@ -377,103 +655,68 @@
       "seen": null
     }
   ],
-  "roles": [
+  "equation": {
+    "left": "Learning =",
+    "over": "internet × (time + standards × Ambition)",
+    "under": "Difficulty",
+    "by": [
+      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/CodeCogsEqn-1.png"
+    ]
+  },
+  "families": [
     {
-      "name": "D&M Makerspace, Plymouth State University",
-      "short": "D&M Makerspace",
-      "role": "First fellow",
-      "where": "Plymouth, NH",
-      "from": 2017,
-      "to": 2020,
-      "on": null,
-      "by": [
-        "https://xoxd.ai/projects"
+      "name": "Python, R and notebooks",
+      "short": "Python, R",
+      "languages": [
+        "Python",
+        "Jupyter Notebook",
+        "R"
       ]
     },
     {
-      "name": "Columbari.us LLC",
-      "short": "Columbari.us LLC",
-      "role": "Owner",
-      "where": "New Hampshire and New York",
-      "from": 2017,
-      "to": 2021,
-      "on": null,
-      "by": [
-        "https://xoxd.ai/projects"
+      "name": "TypeScript, Svelte and Swift",
+      "short": "TypeScript, Svelte",
+      "languages": [
+        "TypeScript",
+        "JavaScript",
+        "Svelte",
+        "Swift"
       ]
     },
     {
-      "name": "Merlin Sound ID, Cornell Lab of Ornithology",
-      "short": "Merlin Sound ID",
-      "role": "Computer vision software engineer",
-      "where": "Ithaca, NY",
-      "from": 2019,
-      "to": 2021,
-      "on": null,
-      "by": [
-        "https://xoxd.ai/",
-        "https://xoxd.ai/projects"
+      "name": "C, C++, Rust, Zig and Go",
+      "short": "C, C++, Rust, Zig, Go",
+      "languages": [
+        "C",
+        "C++",
+        "Rust",
+        "Zig",
+        "Go"
       ]
     },
     {
-      "name": "Ithaca Generator",
-      "short": "Ithaca Generator",
-      "role": "Membership chair and 3d printing captain",
-      "where": "Ithaca, NY",
-      "from": 2020,
-      "to": 2022,
-      "on": null,
-      "by": [
-        "https://xoxd.ai/projects"
+      "name": "Chapel, Lisp and Ruby",
+      "short": "Chapel, Lisp",
+      "languages": [
+        "Chapel",
+        "Emacs Lisp",
+        "Ruby"
       ]
     },
     {
-      "name": "Landscape Architecture Makerspace, Cornell CALS",
-      "short": "Cornell CALS fab lab",
-      "role": "Fabrication laboratory manager",
-      "where": "Ithaca, NY",
-      "from": 2021,
-      "to": 2022,
-      "on": null,
-      "by": [
-        "https://xoxd.ai/projects"
+      "name": "Shell, Just and templates",
+      "short": "Shell",
+      "languages": [
+        "Shell",
+        "HCL",
+        "Jinja",
+        "Just"
       ]
     },
     {
-      "name": "Healthcare practice",
-      "short": "Healthcare practice",
-      "role": "Lead developer and core stakeholder",
-      "where": "New York",
-      "from": 2023,
-      "to": "present",
-      "on": null,
-      "by": [
-        "https://xoxd.ai/"
-      ]
-    },
-    {
-      "name": "Great Falls Tool Bus",
-      "short": "Great Falls Tool Bus",
-      "role": "Lead developer and core stakeholder",
-      "where": "Lewiston, ME",
-      "from": 2026,
-      "to": "present",
-      "on": null,
-      "by": [
-        "https://xoxd.ai/"
-      ]
-    },
-    {
-      "name": "xoxd.ai Laboratories",
-      "short": "xoxd.ai Laboratories",
-      "role": null,
-      "where": "Lewiston",
-      "from": null,
-      "to": null,
-      "on": "2027-04-01",
-      "by": [
-        "https://xoxd.ai/laboratories"
-      ]
+      "name": "Another language, or none set",
+      "short": "other",
+      "languages": []
     }
   ],
   "projects": [
@@ -534,140 +777,139 @@
       "seen": "2026-12-27"
     }
   ],
-  "upstream": [
+  "roles": [
     {
-      "repository": "caddyserver/xcaddy",
-      "number": 238,
-      "merged": "2025-05-05",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "D&M Makerspace, Plymouth State University",
+      "short": "D&M Makerspace",
+      "role": "First fellow",
+      "where": "Plymouth, NH",
+      "from": 2017,
+      "to": 2020,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ],
+      "firm": false
     },
     {
-      "repository": "chapel-lang/mason-registry",
-      "number": 77,
-      "merged": "2026-01-16",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Columbari.us LLC",
+      "short": "Columbari.us LLC",
+      "role": "Owner",
+      "where": "New Hampshire and New York",
+      "from": 2017,
+      "to": 2021,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ],
+      "firm": false
     },
     {
-      "repository": "ciscoheat/sveltekit-superforms",
-      "number": 678,
-      "merged": "2026-02-22",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Merlin Sound ID, Cornell Lab of Ornithology",
+      "short": "Merlin Sound ID",
+      "role": "Computer vision software engineer",
+      "where": "Ithaca, NY",
+      "from": 2019,
+      "to": 2021,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/",
+        "https://xoxd.ai/projects"
+      ],
+      "firm": false
     },
     {
-      "repository": "DeterminateSystems/nix-src",
-      "number": 650,
-      "merged": "2026-10-02",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Ithaca Generator",
+      "short": "Ithaca Generator",
+      "role": "Membership chair and 3d printing captain",
+      "where": "Ithaca, NY",
+      "from": 2020,
+      "to": 2022,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ],
+      "firm": false
     },
     {
-      "repository": "diku-dk/futhark",
-      "number": 2365,
-      "merged": "2026-02-10",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Landscape Architecture Makerspace, Cornell CALS",
+      "short": "Cornell CALS fab lab",
+      "role": "Fabrication laboratory manager",
+      "where": "Ithaca, NY",
+      "from": 2021,
+      "to": 2022,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ],
+      "firm": false
     },
     {
-      "repository": "ggml-org/llama.cpp",
-      "number": 29283,
-      "merged": "2026-09-25",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Healthcare practice",
+      "short": "Healthcare practice",
+      "role": "Lead developer and core stakeholder",
+      "where": "New York",
+      "from": 2023,
+      "to": "present",
+      "on": null,
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "firm": false
     },
     {
-      "repository": "indutny/fft.js",
-      "number": 13,
-      "merged": "2021-01-11",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "Great Falls Tool Bus",
+      "short": "Great Falls Tool Bus",
+      "role": "Lead developer and core stakeholder",
+      "where": "Lewiston, ME",
+      "from": 2026,
+      "to": "present",
+      "on": null,
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "firm": true
     },
     {
-      "repository": "keepassxreboot/keepassxc",
-      "number": 13383,
-      "merged": "2026-05-27",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "Klipper3d/klipper",
-      "number": 6112,
-      "merged": "2023-03-28",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "laurent22/joplin",
-      "number": 3570,
-      "merged": "2020-08-02",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "manaflow-ai/cmux",
-      "number": 1877,
-      "merged": "2026-03-21",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "NixOS/nixpkgs",
-      "number": 516711,
-      "merged": "2026-06-04",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "NixOS/nixpkgs",
-      "number": 566995,
-      "merged": "2026-09-28",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "NousResearch/hermes-agent",
-      "number": 143964,
-      "merged": "2026-10-25",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "numtide/nix-vm-test",
-      "number": 172,
-      "merged": "2026-04-22",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "Plan-Vert/open-letter",
-      "number": 191,
-      "merged": "2026-10-05",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "rspamd/rspamd",
-      "number": 5923,
-      "merged": "2026-03-09",
-      "shown": true,
-      "seen": "2026-12-27"
-    },
-    {
-      "repository": "shikijs/textmate-grammars-themes",
-      "number": 203,
-      "merged": "2026-05-19",
-      "shown": true,
-      "seen": "2026-12-27"
+      "name": "xoxd.ai Laboratories",
+      "short": "xoxd.ai Laboratories",
+      "role": null,
+      "where": "Lewiston",
+      "from": null,
+      "to": null,
+      "on": "2027-04-01",
+      "by": [
+        "https://xoxd.ai/laboratories"
+      ],
+      "firm": true
     }
   ],
-  "equation": {
-    "left": "Learning =",
-    "over": "internet × (time + standards × Ambition)",
-    "under": "Difficulty",
+  "upstream": {
+    "projects": [
+      "caddyserver/xcaddy",
+      "chapel-lang/mason-registry",
+      "ciscoheat/sveltekit-superforms",
+      "DeterminateSystems/nix-src",
+      "diku-dk/futhark",
+      "ggml-org/llama.cpp",
+      "indutny/fft.js",
+      "keepassxreboot/keepassxc",
+      "Klipper3d/klipper",
+      "laurent22/joplin",
+      "manaflow-ai/cmux",
+      "NixOS/nixpkgs",
+      "NousResearch/hermes-agent",
+      "numtide/nix-vm-test",
+      "Plan-Vert/open-letter",
+      "rspamd/rspamd",
+      "shikijs/textmate-grammars-themes"
+    ],
+    "own": [
+      "xoxd-ai",
+      "Great-Falls-Tool-Bus"
+    ],
     "by": [
-      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/CodeCogsEqn-1.png"
+      "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AJesssullivan"
     ]
   },
   "checks": [
@@ -676,11 +918,23 @@
       "how": "A proof in AnTT, checked against the built page on each build."
     },
     {
-      "claim": "Each of those addresses is in the data file.",
-      "how": "A test on each build."
+      "claim": "On the chart, no name covers another name or another repository's mark, and each is on the canvas.",
+      "how": "AnTT computes it from the day's certificate, `built/Built.antt`."
     },
     {
-      "claim": "The committed page and figures equal what the build writes.",
+      "claim": "Each month's count is the sum of its days, and the year's count is the sum of the months.",
+      "how": "The same."
+    },
+    {
+      "claim": "Each ink at full strength, against the plain ground, is 4.5 to 1 or more for text and 3 to 1 or more for a mark. A fainter mark, such as a quiet day's cell or a line of density, is not checked.",
+      "how": "The same."
+    },
+    {
+      "claim": "Each address on the page is in the data, and each name on the chart is a public repository.",
+      "how": "Two tests on each build."
+    },
+    {
+      "claim": "The committed page, figures and certificate equal what the build writes.",
       "how": "A test compares them byte for byte."
     },
     {

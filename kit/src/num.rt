@@ -1,0 +1,48 @@
+//! Whole-number arithmetic for figures: a root, and the sines of whole degrees. Rattle is used here without floats.
+
+/// The whole root of a number, by Newton's steps.
+pub fn root(n: usize) -> usize {
+    if n < 2 {
+        return n;
+    }
+    let mut x = n;
+    let mut y = (x + 1) / 2;
+    while y < x {
+        x = y;
+        y = (x + n / x) / 2;
+    }
+    x
+}
+
+/// The sine of each whole degree of a quarter turn, in thousandths.
+const QUARTER: [isize; 91] = [
+    0, 17, 35, 52, 70, 87, 105, 122, 139, 156, 174, 191, 208, 225, 242, 259, 276, 292, 309, 326, 342, 358, 375, 391,
+    407, 423, 438, 454, 469, 485, 500, 515, 530, 545, 559, 574, 588, 602, 616, 629, 643, 656, 669, 682, 695, 707, 719,
+    731, 743, 755, 766, 777, 788, 799, 809, 819, 829, 839, 848, 857, 866, 875, 883, 891, 899, 906, 914, 921, 927, 934,
+    940, 946, 951, 956, 961, 966, 970, 974, 978, 982, 985, 988, 990, 993, 995, 996, 998, 999, 999, 1000, 1000,
+];
+
+/// The sine of a whole angle in degrees, in thousandths.
+pub fn sine(degrees: usize) -> isize {
+    let turn = degrees % 360;
+    let (within, sign) = if turn < 180 { (turn, 1isize) } else { (turn - 180, -1isize) };
+    let up = if within <= 90 { within } else { 180 - within };
+    sign * QUARTER[up]
+}
+
+pub fn cosine(degrees: usize) -> isize {
+    sine(degrees + 90)
+}
+
+pub fn least(a: isize, b: isize) -> isize {
+    if a < b { a } else { b }
+}
+
+pub fn most(a: isize, b: isize) -> isize {
+    if a > b { a } else { b }
+}
+
+/// The value held between two bounds.
+pub fn held(value: isize, low: isize, high: isize) -> isize {
+    most(low, least(value, high))
+}

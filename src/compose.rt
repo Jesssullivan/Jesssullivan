@@ -4,10 +4,15 @@
 use alloc::vec::Vec;
 use page::Segment;
 
+use kit::dates;
+use kit::text;
+
+use crate::chip;
+use crate::derive::Year;
 use crate::fig_learning;
+use crate::fig_map::Chart;
 use crate::model;
-use crate::model::{Link, Profile};
-use crate::text;
+use crate::model::{Link, Profile, Snapshot};
 
 /// A sentence that the layout names is not in the data, or one in the data has no place or stands in two.
 pub const MISSING: u8 = 3;
@@ -22,6 +27,9 @@ fn copy(bytes: &[u8]) -> Vec<u8> {
 
 struct Composer<'a> {
     profile: &'a Profile,
+    snapshot: &'a Snapshot,
+    chart: &'a Chart,
+    year: &'a Year,
     segments: Vec<Segment>,
     /// Text that no segment holds yet.
     run: Vec<u8>,
@@ -78,8 +86,8 @@ impl<'a> Composer<'a> {
     /// What stands between braces: the day the data was read, or a link's id.
     fn place(&mut self, name: &[u8]) -> Option<()> {
         if text::is_same(name, b"as_of") {
-            let profile = self.profile;
-            self.text(profile.as_of.as_slice());
+            let snapshot = self.snapshot;
+            self.text(snapshot.as_of.as_slice());
             return Some(());
         }
         self.link_by_id(name)
@@ -170,6 +178,45 @@ impl<'a> Composer<'a> {
         self.text(b"\n\n");
     }
 
+    /// The chips of one group on a line. A chip with an address is a link whose label is its picture.
+    fn chips(&mut self, group: &[u8]) {
+        let profile = self.profile;
+        let mut is_first = true;
+        for chip in profile.chips.as_slice() {
+            if text::is_same(chip.group.as_slice(), group) {
+                if !is_first {
+                    self.text(b" ");
+                }
+                is_first = false;
+                let mut alt = Vec::new();
+                text::push_escaped(&mut alt, chip::describe(chip).as_slice());
+                let mut light = copy(b"img/chips/");
+                light.extend_from_slice(chip.id.as_slice());
+                let mut dark = copy(light.as_slice());
+                light.extend_from_slice(b"-light.svg");
+                dark.extend_from_slice(b"-dark.svg");
+                let mut width = Vec::new();
+                text::push_number(&mut width, chip::width(chip));
+                if chip.url.len() == 0 {
+                    self.flush();
+                    self.segments.push(Segment::Image(alt, light, dark, width));
+                } else {
+                    let mut one = Vec::new();
+                    one.push(Segment::Image(alt, light, dark, width));
+                    let picture = page::page(one.as_slice());
+                    self.link(picture.as_slice(), chip.url.as_slice());
+                }
+            }
+        }
+        self.text(b"\n\n");
+    }
+
+    fn number(&mut self, value: usize) {
+        self.text(b"| ");
+        text::push_grouped(&mut self.run, value);
+        self.text(b" ");
+    }
+
     fn cell(&mut self, value: &[u8]) {
         self.text(b"| ");
         text::push_cell(&mut self.run, value);
@@ -182,20 +229,119 @@ impl<'a> Composer<'a> {
 
     fn top(&mut self) -> Option<()> {
         let profile = self.profile;
+        self.text(b"<div align=\"center\">\n\n");
+        self.flush();
         let mut alt = Vec::new();
         text::push_escaped(&mut alt, profile.photo_alt.as_slice());
         let mut width = Vec::new();
         text::push_number(&mut width, profile.photo_width);
         self.segments.push(Segment::Photo(copy(profile.photo_path.as_slice()), alt, width));
-        self.text(b"\n\n# ");
-        self.text(profile.name.as_slice());
+        self.text(b"\n\n");
+        let first = match profile.typing.as_slice().get(0) {
+            Some(line) => copy(line.as_slice()),
+            None => Vec::new(),
+        };
+        self.figure(b"hello", first.as_slice());
+        self.chips(b"find");
+        self.chips(b"ask");
+        self.text(b"</div>\n\n# ");
+        self.text(profile.note_heading.as_slice());
         self.text(b"\n\n");
         self.text(profile.pronouns.as_slice());
         self.text(b"\n\n");
         self.paragraph(b"top", b"t3")?;
-        self.paragraph(b"top", b"t4 t5 t6")?;
+        self.text(b"<details>\n<summary>What she works in and plays, a line at a time</summary>\n\n");
+        for line in profile.typing.as_slice() {
+            self.text(b"- ");
+            self.text(line.as_slice());
+            self.text(b"\n");
+        }
+        self.text(b"\n</details>\n\n");
+        Some(())
+    }
+
+    fn note(&mut self) -> Option<()> {
+        let profile = self.profile;
+        self.heading(b"Founder's note");
+        self.paragraph(b"note", b"n1")?;
+        self.paragraph(b"note", b"n2")?;
+        self.paragraph(b"note", b"n3")?;
+        self.chips(b"tag");
+        self.text(b"<details>\n<summary>");
+        self.sentence(b"note", b"n4")?;
+        self.text(b"</summary>\n\n");
+        self.text(profile.note_bio.as_slice());
+        self.text(b"\n\n");
+        self.paragraph(b"note", b"n5")?;
+        self.text(b"</details>\n\n**");
+        self.text(profile.name.as_slice());
+        self.text(b"**, ");
+        self.text(profile.note_role.as_slice());
+        self.text(b", ");
+        self.link_by_id(b"xoxd")?;
+        self.text(b". ");
+        self.paragraph(b"note", b"n6")?;
         self.paragraph(b"top", b"t7 t8")?;
         self.figure(b"learning", fig_learning::describe(profile).as_slice());
+        Some(())
+    }
+
+    fn repository_link(&mut self, name: &[u8]) {
+        let profile = self.profile;
+        let mut address = copy(b"https://github.com/");
+        address.extend_from_slice(profile.login.as_slice());
+        address.push(b'/');
+        address.extend_from_slice(name);
+        self.link(name, address.as_slice());
+    }
+
+    fn repositories(&mut self) -> Option<()> {
+        let profile = self.profile;
+        let snapshot = self.snapshot;
+        let chart = self.chart;
+        self.heading(b"Repositories");
+        let mut alt = copy(b"Chart of ");
+        text::push_number(&mut alt, chart.placed.len());
+        alt.extend_from_slice(b" public repositories, placed by shared topics and language. The tables below list each one.");
+        self.figure(b"map", alt.as_slice());
+        self.paragraph(b"repositories", b"r1 r2")?;
+        self.text(b"| Languages | Repositories |\n|---|---|\n");
+        let mut family = 0;
+        for row in profile.families.as_slice() {
+            self.cell(row.name.as_slice());
+            self.number(chart.counts[family]);
+            self.end_row();
+            family += 1;
+        }
+        self.cell(b"All on the chart");
+        self.number(chart.placed.len());
+        self.end_row();
+        self.text(b"\n");
+        self.paragraph(b"repositories", b"r3")?;
+        self.text(b"| Project | What it is |\n|---|---|\n");
+        for project in profile.projects.as_slice() {
+            self.text(b"| ");
+            self.repository_link(text::after_slash(project.repository.as_slice()));
+            self.text(b" ");
+            self.cell(project.line.as_slice());
+            self.end_row();
+        }
+        self.text(b"\n<details>\n<summary>");
+        self.sentence(b"repositories", b"r4")?;
+        self.text(b"</summary>\n\n| Repository | Languages | Last push | Stars |\n|---|---|---|---|\n");
+        let mut i = 0;
+        while i < chart.placed.len() {
+            let repo = &snapshot.repos[chart.placed[i]];
+            self.text(b"| ");
+            self.repository_link(repo.name.as_slice());
+            self.text(b" ");
+            self.cell(profile.families[chart.families[i]].name.as_slice());
+            self.cell(repo.pushed.as_slice());
+            self.number(repo.stars);
+            self.end_row();
+            i += 1;
+        }
+        self.text(b"\n</details>\n\n");
         Some(())
     }
 
@@ -212,53 +358,86 @@ impl<'a> Composer<'a> {
             self.end_row();
         }
         self.text(b"\n");
-        self.paragraph(b"work", b"w1 w2 w3 w4 w5 w6 w7 w8")
+        Some(())
     }
 
-    fn code(&mut self) -> Option<()> {
-        let profile = self.profile;
-        self.heading(b"Code");
-        self.paragraph(b"code", b"c1")?;
-        self.text(b"| Project | What it is |\n|---|---|\n");
-        for project in profile.projects.as_slice() {
-            let repository = project.repository.as_slice();
+    fn upstream(&mut self) -> Option<()> {
+        let snapshot = self.snapshot;
+        self.heading(b"Upstream");
+        self.paragraph(b"upstream", b"u1")?;
+        self.figure(b"upstream", b"Pull requests merged into other projects, by day. The table below holds each row.");
+        self.text(b"| Project | Pull request | Merged |\n|---|---|---|\n");
+        for merge in snapshot.merges.as_slice() {
+            let mut number = Vec::new();
+            text::push_number(&mut number, merge.number);
+            let mut label = copy(b"#");
+            label.extend_from_slice(number.as_slice());
             let mut address = copy(b"https://github.com/");
-            address.extend_from_slice(repository);
+            address.extend_from_slice(merge.repository.as_slice());
+            address.extend_from_slice(b"/pull/");
+            address.extend_from_slice(number.as_slice());
+            self.cell(merge.repository.as_slice());
             self.text(b"| ");
-            self.link(text::after_slash(repository), address.as_slice());
+            self.link(label.as_slice(), address.as_slice());
             self.text(b" ");
-            self.cell(project.line.as_slice());
+            self.cell(merge.merged.as_slice());
             self.end_row();
         }
         self.text(b"\n");
         Some(())
     }
 
-    fn upstream(&mut self) -> Option<()> {
-        let profile = self.profile;
-        self.heading(b"Upstream");
-        self.paragraph(b"upstream", b"u1")?;
-        self.figure(b"upstream", b"Pull requests merged into other projects, by day. The table below holds each row.");
-        self.text(b"| Project | Pull request | Merged |\n|---|---|---|\n");
-        for merge in profile.upstream.as_slice() {
-            if merge.is_shown {
-                let mut number = Vec::new();
-                text::push_number(&mut number, merge.number);
-                let mut label = copy(b"#");
-                label.extend_from_slice(number.as_slice());
-                let mut address = copy(b"https://github.com/");
-                address.extend_from_slice(merge.repository.as_slice());
-                address.extend_from_slice(b"/pull/");
-                address.extend_from_slice(number.as_slice());
-                self.cell(merge.repository.as_slice());
-                self.text(b"| ");
-                self.link(label.as_slice(), address.as_slice());
-                self.text(b" ");
-                self.cell(merge.merged.as_slice());
-                self.end_row();
-            }
+    fn the_year(&mut self) -> Option<()> {
+        let year = self.year;
+        self.heading(b"The year");
+        let mut alt = copy(b"Contributions by day for the last year: ");
+        text::push_grouped(&mut alt, year.total);
+        alt.extend_from_slice(b" in all. The table below gives each month.");
+        self.figure(b"year", alt.as_slice());
+        self.paragraph(b"year", b"y1 y2")?;
+        self.text(b"| Month | Contributions | Days active |\n|---|---|---|\n");
+        for month in year.months.as_slice() {
+            let mut name = Vec::new();
+            dates::push_month(&mut name, month.year, month.month);
+            self.cell(name.as_slice());
+            self.number(month.total);
+            self.number(month.active);
+            self.end_row();
+        }
+        self.cell(b"The year");
+        self.number(year.total);
+        self.number(year.active);
+        self.end_row();
+        self.text(b"\n");
+        Some(())
+    }
+
+    fn writing(&mut self) -> Option<()> {
+        let snapshot = self.snapshot;
+        if snapshot.posts.len() == 0 {
+            return self.fail(MISSING);
+        }
+        self.heading(b"Writing");
+        self.paragraph(b"writing", b"p1")?;
+        for post in snapshot.posts.as_slice() {
+            self.text(b"- ");
+            self.text(post.date.as_slice());
+            self.text(b": ");
+            self.link(post.title.as_slice(), post.url.as_slice());
+            self.text(b"\n");
         }
         self.text(b"\n");
+        Some(())
+    }
+
+    fn beyond(&mut self) -> Option<()> {
+        self.heading(b"Beyond code");
+        self.paragraph(b"beyond", b"m1")?;
+        self.text(b"> *\"");
+        self.sentence(b"beyond", b"m2")?;
+        self.text(b"\"*\n\n");
+        self.paragraph(b"beyond", b"s1")?;
+        self.chips(b"supports");
         Some(())
     }
 
@@ -299,9 +478,13 @@ impl<'a> Composer<'a> {
 
     fn all(&mut self) -> Option<()> {
         self.top()?;
+        self.note()?;
+        self.repositories()?;
         self.work()?;
-        self.code()?;
         self.upstream()?;
+        self.the_year()?;
+        self.writing()?;
+        self.beyond()?;
         self.firm()?;
         self.contact()?;
         self.build()?;
@@ -316,13 +499,13 @@ impl<'a> Composer<'a> {
 }
 
 /// The page's segments, or the exit status of the first fault.
-pub fn compose(profile: &Profile) -> Result<Vec<Segment>, u8> {
+pub fn compose(profile: &Profile, snapshot: &Snapshot, chart: &Chart, year: &Year) -> Result<Vec<Segment>, u8> {
     let mut placed = Vec::new();
     for _ in profile.sentences.as_slice() {
         placed.push(false);
     }
-    let mut composer = Composer { profile, segments: Vec::new(), run: Vec::new(), placed, fault: 0 };
+    let mut composer = Composer { profile, snapshot, chart, year, segments: Vec::new(), run: Vec::new(), placed, fault: 0 };
     let is_whole = composer.all().is_some();
-    let Composer { profile: _, segments, run: _, placed: _, fault } = composer;
+    let Composer { profile: _, snapshot: _, chart: _, year: _, segments, run: _, placed: _, fault } = composer;
     if is_whole && fault == 0 { Ok(segments) } else { Err(if fault == 0 { MISSING } else { fault }) }
 }

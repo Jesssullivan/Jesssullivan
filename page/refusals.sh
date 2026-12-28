@@ -36,3 +36,7 @@ refused "a spec that writes a link of its own" env PAGE_SPEC="$work/Lib.antt" "$
 
 jq '.links |= map(select(.id != "rattle"))' "$root/data/profile.json" > "$work/profile.json"
 refused "a link whose address the data lacks" "$here/check.sh" "$root/segments.json" "$root/README.md" "$work/profile.json"
+
+jq '.repos |= map(select(.name != "tummycrypt"))' "$root/data/snapshot.json" > "$work/snapshot.json"
+refused "a link to a repository that the snapshot lacks" "$here/check.sh" "$root/segments.json" "$root/README.md" \
+  "$root/data/profile.json" "$work/snapshot.json"

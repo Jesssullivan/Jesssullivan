@@ -1,0 +1,39 @@
+//! A Great Blue Heron, drawn in whole and half units. Its feet stand at the origin and it faces right.
+//! It is 76 wide and 80 high. The bird is her banner's, and it walks her year.
+
+use kit::figure;
+use kit::figure::Figure;
+use kit::palette;
+use kit::text;
+
+/// The legs in one of two poses. The first stands. They may carry elements of SMIL that show and hide them.
+pub fn legs(figure: &mut Figure, pose: usize, extra: &[u8]) {
+    let mut mark = figure.start(figure::PATH);
+    if pose == 0 {
+        mark.text = text::copy(b"M-3 -30L-7 -15L-4 0M5 -30L10 -16L16 0M-4 0h6M16 0h6");
+    } else {
+        mark.text = text::copy(b"M-3 -30L1 -15L-8 0M5 -30L6 -15L8 0M-8 0h6M8 0h6");
+    }
+    mark.stroke = palette::INK;
+    mark.width = 18;
+    mark.is_round = true;
+    mark.class = figure::PLAIN;
+    mark.extra = text::copy(extra);
+    figure.push(mark);
+}
+
+/// All of the bird but its legs: the body, the folded wing, the neck in an S with its rust streak, the head with
+/// its dark cap, the bill and the eye.
+pub fn body(figure: &mut Figure) {
+    figure.shape(b"M-34 -26C-26 -36 -14 -46 2 -48C10 -49 16 -44 16 -38C16 -32 8 -27 -4 -27C-14 -27 -24 -24 -34 -26Z", palette::MARK, 100, 0);
+    figure.shape(b"M-30 -27C-20 -31 -8 -38 4 -40C0 -33 -12 -28 -30 -27Z", palette::INK, 50, 0);
+    let was_round = figure.is_round;
+    figure.is_round = true;
+    figure.stroke(b"M11 -44C16 -52 4 -58 6 -66C7 -71 12 -74 17 -74", palette::MARK, 100, 45);
+    figure.stroke(b"M12 -45C16 -51 7 -57 8 -64", palette::SECOND, 100, 16);
+    figure.is_round = was_round;
+    figure.shape(b"M12.5 -74.5C12.5 -77 15 -78.5 18 -78.5C21 -78.5 23.5 -77 23.5 -74.5C23.5 -72.5 21 -71 18 -71C15 -71 12.5 -72.5 12.5 -74.5Z", palette::MARK, 100, 0);
+    figure.shape(b"M8 -75.5C12 -78.5 17 -80 23 -77.5C19 -78 15 -77 12 -75Z", palette::INK, 100, 0);
+    figure.shape(b"M22 -76.5L42 -73.5L22 -72Z", palette::NOW, 100, 0);
+    figure.disc(20, -75, 10, palette::NOW, 0);
+}

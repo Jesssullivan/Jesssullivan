@@ -1,88 +1,120 @@
-//! Figure 2, `upstream`: which projects merged her code and when. A row for each pull request that is shown.
+//! Figure `upstream`: which projects of others merged her code, and when. A row for each project, in the order
+//! of its first merge, so the rows step down through time.
 
 use alloc::vec::Vec;
 
+use kit::dates;
+use kit::figure;
+use kit::figure::Figure;
+use kit::palette;
+use kit::text;
+
 use crate::axis;
-use crate::model::{Days, Merge, Profile, Tone};
-use crate::svg;
-use crate::svg::Drawing;
-use crate::text;
+use crate::axis::Axis;
+use crate::model::{Merge, Snapshot};
 
-/// The first row's base line, and the distance from one row to the next.
-const FIRST: usize = 44;
-const PITCH: usize = 26;
-/// The names end here, and start no further left than the margin.
-const NAMES_END: usize = 340;
-const MARGIN: usize = 40;
+const WIDTH: usize = 840;
+const FIRST: isize = 36;
+const PITCH: isize = 16;
 
-/// All that the figure shows, as text: each row's project, pull request and day.
-pub fn describe(profile: &Profile) -> Vec<u8> {
+/// All that the figure shows, as text: each merge's project, pull request and day.
+pub fn describe(merges: &[Merge]) -> Vec<u8> {
     let mut line = Vec::new();
     line.extend_from_slice(b"Pull requests merged into other projects, by day.");
-    for merge in profile.upstream.as_slice() {
-        if merge.is_shown {
-            line.push(b' ');
-            line.extend_from_slice(merge.repository.as_slice());
-            line.extend_from_slice(b", pull request ");
-            text::push_number(&mut line, merge.number);
-            line.extend_from_slice(b", merged ");
-            line.extend_from_slice(merge.merged.as_slice());
-            line.push(b'.');
-        }
+    for merge in merges {
+        line.push(b' ');
+        line.extend_from_slice(merge.repository.as_slice());
+        line.extend_from_slice(b", pull request ");
+        text::push_number(&mut line, merge.number);
+        line.extend_from_slice(b", merged ");
+        line.extend_from_slice(merge.merged.as_slice());
+        line.push(b'.');
     }
     line
 }
 
-fn shown(rows: &[Merge]) -> usize {
+/// The row of each merge. A project's row is the count of projects whose first merge came before its own.
+/// The merges are in order by day, so a project gets its row when it is first met.
+pub fn rows(merges: &[Merge]) -> Vec<usize> {
+    let mut rows: Vec<usize> = Vec::new();
     let mut count = 0;
-    for merge in rows {
-        if merge.is_shown {
+    let mut i = 0;
+    while i < merges.len() {
+        let mut row = count;
+        let mut j = 0;
+        while j < i {
+            if text::is_same(merges[j].repository.as_slice(), merges[i].repository.as_slice()) {
+                row = rows[j];
+            }
+            j += 1;
+        }
+        if row == count {
             count += 1;
         }
-    }
-    count
-}
-
-/// How many shown rows come before this one when the dots fade in: those merged earlier, and those above it
-/// merged on the same day.
-fn step(rows: &[Merge], days: &[usize], row: usize) -> Option<usize> {
-    let day = *days.get(row)?;
-    let mut earlier = 0;
-    let mut i = 0;
-    while i < rows.len() {
-        let other = *days.get(i)?;
-        if rows[i].is_shown && (other < day || (other == day && i < row)) {
-            earlier += 1;
-        }
+        rows.push(row);
         i += 1;
     }
-    Some(earlier)
+    rows
 }
 
-fn draw_row(drawing: &mut Drawing, merge: &Merge, base: usize, x: usize, tone: &Tone, step: usize) {
-    let name = svg::Place { x: NAMES_END, y: base, size: 20, weight: 400, anchor: svg::END, slot: NAMES_END - MARGIN };
-    drawing.label(&name, tone.name.as_slice(), text::after_slash(merge.repository.as_slice()));
-    drawing.line(axis::LEFT, base - 6, axis::RIGHT, base - 6, tone.mark.as_slice(), 25);
-    drawing.dot(x, base - 6, 6, tone.mark.as_slice(), step);
+fn diamond(figure: &mut Figure, x: isize, y: isize) {
+    let mut data = Vec::new();
+    data.push(b'M');
+    text::push_tenths(&mut data, x * 10);
+    data.push(b' ');
+    text::push_tenths(&mut data, y * 10 - 50);
+    data.extend_from_slice(b"l5 5l-5 5l-5 -5Z");
+    figure.shape(data.as_slice(), palette::MARK, 100, 10);
 }
 
-/// The figure in one colour scheme. `None` if a label runs past its slot or a day falls outside the axis.
-pub fn draw(profile: &Profile, days: &Days, tone: &Tone) -> Option<Vec<u8>> {
-    let rows = profile.upstream.as_slice();
-    let merged = days.merges.as_slice();
-    let bottom = FIRST + PITCH * shown(rows);
-    let mut drawing = Drawing::new(1200, bottom + 52, b"Upstream", describe(profile).as_slice());
-    let captions = Vec::new();
-    axis::draw(&mut drawing, tone, 20, bottom, captions.as_slice())?;
-    let mut base = FIRST;
-    let mut row = 0;
-    while row < rows.len() {
-        if rows[row].is_shown {
-            let x = axis::x_of(*merged.get(row)?)?;
-            draw_row(&mut drawing, &rows[row], base, x, tone, step(rows, merged, row)?);
-            base += PITCH;
+/// The figure, or `None` if a day falls outside the axis or the merges are not in order by day.
+pub fn draw(snapshot: &Snapshot, axis: &Axis) -> Option<Figure> {
+    let merges = snapshot.merges.as_slice();
+    let rows = rows(merges);
+    let mut count = 0;
+    for &row in rows.as_slice() {
+        if row + 1 > count {
+            count = row + 1;
         }
-        row += 1;
     }
-    drawing.finish()
+    let bottom = FIRST + PITCH * (count as isize);
+    let mut figure = Figure::new(WIDTH, (bottom + 28) as usize, b"Upstream", describe(merges).as_slice());
+    figure.ground();
+    axis::draw(&mut figure, axis, FIRST - 8, bottom)?;
+    let mut last_day = 0;
+    let mut i = 0;
+    while i < merges.len() {
+        let day = dates::day_of(merges[i].merged.as_slice())?;
+        if day < last_day {
+            return None;
+        }
+        last_day = day;
+        let y = FIRST + PITCH * (rows[i] as isize) + 8;
+        let x = axis::x_of(axis, day)?;
+        if is_new_row(rows.as_slice(), i) {
+            let name = text::after_slash(merges[i].repository.as_slice());
+            figure.label(axis::NAMES_END, y + 4, figure::BODY, 400, figure::END, palette::INK, name, 184);
+            figure.line(axis::LEFT, y, axis::RIGHT, y, palette::INK, 18, 10);
+        }
+        if i + 1 == merges.len() {
+            figure.class = figure::PULSE;
+            figure.ring(x, y, 80, palette::NOW, 15);
+            figure.class = figure::PLAIN;
+        }
+        diamond(&mut figure, x, y);
+        i += 1;
+    }
+    Some(figure)
+}
+
+/// Whether no earlier merge has this one's row.
+fn is_new_row(rows: &[usize], at: usize) -> bool {
+    let mut j = 0;
+    while j < at {
+        if rows[j] == rows[at] {
+            return false;
+        }
+        j += 1;
+    }
+    true
 }

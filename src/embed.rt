@@ -1,0 +1,267 @@
+//! Places repositories on a plane so that those alike sit together: a neighbour embedding with the Student t
+//! kernel, the gradient that t-SNE uses, in whole numbers. One unit of the plane is 1024.
+//!
+//! No random number is used. The start is a ring in a given order, so the same data gives the same chart.
+
+use alloc::vec::Vec;
+
+use kit::num;
+
+use crate::sim;
+
+/// One unit of the plane.
+const UNIT: isize = 1024;
+/// The ties' weights add up to this.
+const WHOLE: isize = 1 << 30;
+/// Each repository keeps this many of its strongest ties.
+const TIES: usize = 7;
+const STEPS: usize = 700;
+/// For this many steps the pull is stronger, so that groups form early.
+const EARLY: usize = 120;
+/// A point further out than this has left the plane, and the chart is refused.
+const BOUND: isize = 1 << 24;
+
+#[derive(Drop)]
+pub struct Point {
+    pub x: isize,
+    pub y: isize,
+}
+
+/// The weight of each pair, in a square table. Each row keeps its strongest ties, ties are made mutual, and every
+/// pair gets a floor of 1 so that a repository with no tie stays in the frame.
+fn ties(masks: &[Vec<u64>]) -> Vec<isize> {
+    let n = masks.len();
+    let mut alike: Vec<isize> = Vec::new();
+    let mut i = 0;
+    while i < n {
+        let mut j = 0;
+        while j < n {
+            alike.push(if i == j { 0 } else { sim::alike(masks[i].as_slice(), masks[j].as_slice()) });
+            j += 1;
+        }
+        i += 1;
+    }
+    let mut kept: Vec<isize> = Vec::new();
+    i = 0;
+    while i < n * n {
+        kept.push(0);
+        i += 1;
+    }
+    i = 0;
+    while i < n {
+        let mut taken = 0;
+        while taken < TIES {
+            // The strongest tie of this row that is not kept yet. The earlier of two equal ties wins.
+            let mut best = n;
+            let mut j = 0;
+            while j < n {
+                if alike[i * n + j] > 0 && kept[i * n + j] == 0 && (best == n || alike[i * n + j] > alike[i * n + best]) {
+                    best = j;
+                }
+                j += 1;
+            }
+            if best == n {
+                break;
+            }
+            kept[i * n + best] = alike[i * n + best];
+            taken += 1;
+        }
+        i += 1;
+    }
+    let mut weights: Vec<isize> = Vec::new();
+    let mut sum = 0;
+    i = 0;
+    while i < n {
+        let mut j = 0;
+        while j < n {
+            let weight = if i == j { 0 } else { 4 * (kept[i * n + j] + kept[j * n + i]) + 1 };
+            sum += weight;
+            weights.push(weight);
+            j += 1;
+        }
+        i += 1;
+    }
+    if sum == 0 {
+        return weights;
+    }
+    i = 0;
+    while i < n * n {
+        weights[i] = weights[i] * WHOLE / sum;
+        i += 1;
+    }
+    weights
+}
+
+/// The points of the plane, one for each mask, or `None` if a point left the plane. `order` gives each point's
+/// place on the ring that the embedding starts from.
+pub fn embed(masks: &[Vec<u64>], order: &[usize]) -> Option<Vec<Point>> {
+    let n = masks.len();
+    if n < 2 || order.len() != n {
+        return None;
+    }
+    let weights = ties(masks);
+    let mut xs: Vec<isize> = Vec::new();
+    let mut ys: Vec<isize> = Vec::new();
+    let mut vx: Vec<isize> = Vec::new();
+    let mut vy: Vec<isize> = Vec::new();
+    let mut near: Vec<isize> = Vec::new();
+    let mut i = 0;
+    while i < n {
+        let degrees = order[i] * 360 / n;
+        xs.push(UNIT * num::cosine(degrees) / 1000 / 50);
+        ys.push(UNIT * num::sine(degrees) / 1000 / 50);
+        vx.push(0);
+        vy.push(0);
+        i += 1;
+    }
+    i = 0;
+    while i < n * n {
+        near.push(0);
+        i += 1;
+    }
+    let mut step = 0;
+    while step < STEPS {
+        let pull: isize = if step < EARLY { 40 } else { 13 };
+        let momentum: isize = if step < EARLY { 5 } else { 8 };
+        // The kernel of each pair: 1 over 1 and the squared distance. It never reaches 0.
+        let mut total: isize = 0;
+        i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n {
+                let dx = xs[i] - xs[j];
+                let dy = ys[i] - ys[j];
+                let squared = (dx * dx + dy * dy) / UNIT;
+                let kernel = num::most(1, UNIT * UNIT / (UNIT + squared));
+                near[i * n + j] = kernel;
+                near[j * n + i] = kernel;
+                total += 2 * kernel;
+                j += 1;
+            }
+            i += 1;
+        }
+        i = 0;
+        while i < n {
+            let mut gx: isize = 0;
+            let mut gy: isize = 0;
+            let mut j = 0;
+            while j < n {
+                if i != j {
+                    let kernel = near[i * n + j];
+                    let share = kernel * WHOLE / total;
+                    let force = (pull * weights[i * n + j] / 10 - share) * kernel;
+                    gx += force * (xs[i] - xs[j]);
+                    gy += force * (ys[i] - ys[j]);
+                }
+                j += 1;
+            }
+            // A step is at most half a unit.
+            vx[i] = num::held(momentum * vx[i] / 10 - 480 * gx / (1 << 40), 0 - UNIT / 2, UNIT / 2);
+            vy[i] = num::held(momentum * vy[i] / 10 - 480 * gy / (1 << 40), 0 - UNIT / 2, UNIT / 2);
+            i += 1;
+        }
+        let mut cx: isize = 0;
+        let mut cy: isize = 0;
+        i = 0;
+        while i < n {
+            xs[i] += vx[i];
+            ys[i] += vy[i];
+            cx += xs[i];
+            cy += ys[i];
+            i += 1;
+        }
+        cx /= n as isize;
+        cy /= n as isize;
+        i = 0;
+        while i < n {
+            xs[i] -= cx;
+            ys[i] -= cy;
+            if xs[i] > BOUND || xs[i] < 0 - BOUND || ys[i] > BOUND || ys[i] < 0 - BOUND {
+                return None;
+            }
+            i += 1;
+        }
+        step += 1;
+    }
+    let mut points = Vec::new();
+    i = 0;
+    while i < n {
+        points.push(Point { x: xs[i], y: ys[i] });
+        i += 1;
+    }
+    Some(points)
+}
+
+/// The points moved and scaled into a frame, each axis by itself.
+pub fn fit(points: &mut Vec<Point>, left: isize, top: isize, right: isize, bottom: isize) {
+    if points.len() == 0 {
+        return;
+    }
+    let mut low_x = points[0].x;
+    let mut high_x = points[0].x;
+    let mut low_y = points[0].y;
+    let mut high_y = points[0].y;
+    for point in points.as_slice() {
+        low_x = num::least(low_x, point.x);
+        high_x = num::most(high_x, point.x);
+        low_y = num::least(low_y, point.y);
+        high_y = num::most(high_y, point.y);
+    }
+    let wide = num::most(1, high_x - low_x);
+    let tall = num::most(1, high_y - low_y);
+    let mut i = 0;
+    while i < points.len() {
+        points[i].x = left + (points[i].x - low_x) * (right - left) / wide;
+        points[i].y = top + (points[i].y - low_y) * (bottom - top) / tall;
+        i += 1;
+    }
+}
+
+/// Pushes each two points that are closer than `apart` away from one another, and keeps all in the frame.
+pub fn spread(points: &mut Vec<Point>, apart: isize, left: isize, top: isize, right: isize, bottom: isize) {
+    let n = points.len();
+    let mut pass = 0;
+    while pass < 80 {
+        let mut is_moved = false;
+        let mut i = 0;
+        while i < n {
+            let mut j = i + 1;
+            while j < n {
+                let mut dx = points[j].x - points[i].x;
+                let mut dy = points[j].y - points[i].y;
+                let squared = dx * dx + dy * dy;
+                if squared < apart * apart {
+                    let mut distance = num::root(squared as usize) as isize;
+                    if distance == 0 {
+                        dx = 1;
+                        dy = 0;
+                        distance = 1;
+                    }
+                    let push = (apart - distance + 1) / 2 + 1;
+                    let mut px = dx * push / distance;
+                    let py = dy * push / distance;
+                    if px == 0 && py == 0 {
+                        px = 1;
+                    }
+                    points[i].x -= px;
+                    points[i].y -= py;
+                    points[j].x += px;
+                    points[j].y += py;
+                    is_moved = true;
+                }
+                j += 1;
+            }
+            i += 1;
+        }
+        i = 0;
+        while i < n {
+            points[i].x = num::held(points[i].x, left, right);
+            points[i].y = num::held(points[i].y, top, bottom);
+            i += 1;
+        }
+        if !is_moved {
+            break;
+        }
+        pass += 1;
+    }
+}

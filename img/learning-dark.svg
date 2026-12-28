@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="140" viewBox="0 0 1200 140" role="img" font-family="'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">
-  <title>Learning</title>
-  <desc>Learning = internet × (time + standards × Ambition) / Difficulty</desc>
-  <style>.m{animation:show .5s ease-out both}@keyframes show{from{opacity:0}}@media (prefers-reduced-motion:reduce){.m{animation:none}}</style>
-  <text x="164" y="78" font-size="28" fill="#bd8494" textLength="168" lengthAdjust="spacing">Learning =</text>
-  <text x="364" y="56" font-size="28" fill="#faf5f7" textLength="672" lengthAdjust="spacing">internet × (time + standards × Ambition)</text>
-  <rect x="364" y="71" width="672" height="2" fill="#b8687e"/>
-  <text x="700" y="108" font-size="28" text-anchor="middle" fill="#faf5f7" textLength="168" lengthAdjust="spacing">Difficulty</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="88" viewBox="0 0 840 88" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<title>Learning</title>
+<desc>Learning = internet × (time + standards × Ambition) / Difficulty</desc>
+<rect x="0" y="0" width="840" height="88" fill="#0d1117"/>
+<text x="172" y="50" font-size="16" font-weight="700" fill="#d4d9ec" textLength="96" lengthAdjust="spacing">Learning =</text>
+<text x="476" y="38" font-size="16" text-anchor="middle" fill="#d4d9ec" textLength="384" lengthAdjust="spacing">internet × (time + standards × Ambition)</text>
+<rect x="284" y="45" width="384" height="2" fill="#aabed9"/>
+<text x="476" y="66" font-size="16" text-anchor="middle" fill="#d4d9ec" textLength="96" lengthAdjust="spacing">Difficulty</text>
 </svg>
