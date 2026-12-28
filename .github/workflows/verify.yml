@@ -1,0 +1,27 @@
+name: Verify
+
+# On each push, builds the page from its source in the Nix sandbox, runs every test and compares the page with the
+# committed files. It writes nothing: the person or the seat that built the page commits it, signed.
+#
+# No runner of GitHub's own is used. The job runs on the lane that the repository variable GF_LANE names, and is
+# skipped while there is none. It installs nothing, so the lane has to have Nix. `just check` is the same run on a
+# host. This file names no pull request, but a fork can bring a workflow that does. BUILDING.md says what to set first.
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: vars.GF_LANE != ''
+    runs-on: ${{ vars.GF_LANE }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: nix flake check --print-build-logs

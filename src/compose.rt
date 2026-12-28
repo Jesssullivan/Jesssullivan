@@ -1,0 +1,328 @@
+//! From the rows to the page's segments: the order of the page, its headings, its tables and its paragraphs.
+//! Every sentence and every address comes from the data. This file holds the layout and no fact.
+
+use alloc::vec::Vec;
+use page::Segment;
+
+use crate::fig_learning;
+use crate::model;
+use crate::model::{Link, Profile};
+use crate::text;
+
+/// A sentence that the layout names is not in the data, or one in the data has no place or stands in two.
+pub const MISSING: u8 = 3;
+/// A sentence names a link that the data lacks.
+pub const NO_LINK: u8 = 5;
+
+fn copy(bytes: &[u8]) -> Vec<u8> {
+    let mut text = Vec::new();
+    text.extend_from_slice(bytes);
+    text
+}
+
+struct Composer<'a> {
+    profile: &'a Profile,
+    segments: Vec<Segment>,
+    /// Text that no segment holds yet.
+    run: Vec<u8>,
+    /// Whether each sentence of the data has its place.
+    placed: Vec<bool>,
+    /// 0, or the first fault's exit status.
+    fault: u8,
+}
+
+impl<'a> Composer<'a> {
+    fn text(&mut self, bytes: &[u8]) {
+        self.run.extend_from_slice(bytes);
+    }
+
+    fn flush(&mut self) {
+        if self.run.len() > 0 {
+            let run = copy(self.run.as_slice());
+            self.segments.push(Segment::Text(run));
+            self.run = Vec::new();
+        }
+    }
+
+    fn link(&mut self, label: &[u8], address: &[u8]) {
+        self.flush();
+        self.segments.push(Segment::Link(copy(label), copy(address)));
+    }
+
+    fn fail(&mut self, fault: u8) -> Option<()> {
+        if self.fault == 0 {
+            self.fault = fault;
+        }
+        None
+    }
+
+    fn find_link(&self, id: &[u8]) -> Option<&'a Link> {
+        let profile = self.profile;
+        for link in profile.links.as_slice() {
+            if text::is_same(link.id.as_slice(), id) {
+                return Some(link);
+            }
+        }
+        None
+    }
+
+    /// A link from the data, by its id.
+    fn link_by_id(&mut self, id: &[u8]) -> Option<()> {
+        let Some(link) = self.find_link(id) else {
+            return self.fail(NO_LINK);
+        };
+        self.link(link.label.as_slice(), link.url.as_slice());
+        Some(())
+    }
+
+    /// What stands between braces: the day the data was read, or a link's id.
+    fn place(&mut self, name: &[u8]) -> Option<()> {
+        if text::is_same(name, b"as_of") {
+            let profile = self.profile;
+            self.text(profile.as_of.as_slice());
+            return Some(());
+        }
+        self.link_by_id(name)
+    }
+
+    /// A sentence's text, with each `{name}` in it replaced.
+    fn inline(&mut self, sentence: &[u8]) -> Option<()> {
+        let mut start = 0;
+        let mut i = 0;
+        while i < sentence.len() {
+            if sentence[i] == b'{' {
+                self.text(&sentence[start..i]);
+                let mut end = i + 1;
+                while end < sentence.len() && sentence[end] != b'}' {
+                    end += 1;
+                }
+                if end == sentence.len() {
+                    return self.fail(NO_LINK);
+                }
+                self.place(&sentence[i + 1..end])?;
+                i = end;
+                start = end + 1;
+            }
+            i += 1;
+        }
+        self.text(&sentence[start..]);
+        Some(())
+    }
+
+    /// The sentence of that id, which the data must hold in that section and the layout must not have placed yet.
+    fn sentence(&mut self, section: &[u8], id: &[u8]) -> Option<()> {
+        let profile = self.profile;
+        let rows = profile.sentences.as_slice();
+        let mut i = 0;
+        while i < rows.len() {
+            if text::is_same(rows[i].id.as_slice(), id) {
+                if self.placed[i] || !text::is_same(rows[i].section.as_slice(), section) {
+                    return self.fail(MISSING);
+                }
+                self.placed[i] = true;
+                return self.inline(rows[i].text.as_slice());
+            }
+            i += 1;
+        }
+        self.fail(MISSING)
+    }
+
+    /// The sentences of those ids, which a space parts, with a space between each two.
+    fn sentences(&mut self, section: &[u8], ids: &[u8]) -> Option<()> {
+        let mut start = 0;
+        let mut i = 0;
+        while i <= ids.len() {
+            if i == ids.len() || ids[i] == b' ' {
+                if start > 0 {
+                    self.text(b" ");
+                }
+                self.sentence(section, &ids[start..i])?;
+                start = i + 1;
+            }
+            i += 1;
+        }
+        Some(())
+    }
+
+    fn paragraph(&mut self, section: &[u8], ids: &[u8]) -> Option<()> {
+        self.sentences(section, ids)?;
+        self.text(b"\n\n");
+        Some(())
+    }
+
+    fn heading(&mut self, title: &[u8]) {
+        self.text(b"## ");
+        self.text(title);
+        self.text(b"\n\n");
+    }
+
+    /// A figure in its two colour schemes. Its alt text says where the page gives what it draws.
+    fn figure(&mut self, name: &[u8], description: &[u8]) {
+        self.flush();
+        let mut alt = Vec::new();
+        text::push_escaped(&mut alt, description);
+        let mut light = copy(b"img/");
+        light.extend_from_slice(name);
+        let mut dark = copy(light.as_slice());
+        light.extend_from_slice(b"-light.svg");
+        dark.extend_from_slice(b"-dark.svg");
+        self.segments.push(Segment::Image(alt, light, dark, copy(b"100%")));
+        self.text(b"\n\n");
+    }
+
+    fn cell(&mut self, value: &[u8]) {
+        self.text(b"| ");
+        text::push_cell(&mut self.run, value);
+        self.text(b" ");
+    }
+
+    fn end_row(&mut self) {
+        self.text(b"|\n");
+    }
+
+    fn top(&mut self) -> Option<()> {
+        let profile = self.profile;
+        let mut alt = Vec::new();
+        text::push_escaped(&mut alt, profile.photo_alt.as_slice());
+        let mut width = Vec::new();
+        text::push_number(&mut width, profile.photo_width);
+        self.segments.push(Segment::Photo(copy(profile.photo_path.as_slice()), alt, width));
+        self.text(b"\n\n# ");
+        self.text(profile.name.as_slice());
+        self.text(b"\n\n");
+        self.text(profile.pronouns.as_slice());
+        self.text(b"\n\n");
+        self.paragraph(b"top", b"t3")?;
+        self.paragraph(b"top", b"t4 t5 t6")?;
+        self.paragraph(b"top", b"t7 t8")?;
+        self.figure(b"learning", fig_learning::describe(profile).as_slice());
+        Some(())
+    }
+
+    fn work(&mut self) -> Option<()> {
+        let profile = self.profile;
+        self.heading(b"Work");
+        self.figure(b"work", b"Work by year. The table below holds each row.");
+        self.text(b"| What | Role | Where | Years |\n|---|---|---|---|\n");
+        for role in profile.roles.as_slice() {
+            self.cell(role.name.as_slice());
+            self.cell(role.role.as_slice());
+            self.cell(role.place.as_slice());
+            self.cell(model::years(&role.span).as_slice());
+            self.end_row();
+        }
+        self.text(b"\n");
+        self.paragraph(b"work", b"w1 w2 w3 w4 w5 w6 w7 w8")
+    }
+
+    fn code(&mut self) -> Option<()> {
+        let profile = self.profile;
+        self.heading(b"Code");
+        self.paragraph(b"code", b"c1")?;
+        self.text(b"| Project | What it is |\n|---|---|\n");
+        for project in profile.projects.as_slice() {
+            let repository = project.repository.as_slice();
+            let mut address = copy(b"https://github.com/");
+            address.extend_from_slice(repository);
+            self.text(b"| ");
+            self.link(text::after_slash(repository), address.as_slice());
+            self.text(b" ");
+            self.cell(project.line.as_slice());
+            self.end_row();
+        }
+        self.text(b"\n");
+        Some(())
+    }
+
+    fn upstream(&mut self) -> Option<()> {
+        let profile = self.profile;
+        self.heading(b"Upstream");
+        self.paragraph(b"upstream", b"u1")?;
+        self.figure(b"upstream", b"Pull requests merged into other projects, by day. The table below holds each row.");
+        self.text(b"| Project | Pull request | Merged |\n|---|---|---|\n");
+        for merge in profile.upstream.as_slice() {
+            if merge.is_shown {
+                let mut number = Vec::new();
+                text::push_number(&mut number, merge.number);
+                let mut label = copy(b"#");
+                label.extend_from_slice(number.as_slice());
+                let mut address = copy(b"https://github.com/");
+                address.extend_from_slice(merge.repository.as_slice());
+                address.extend_from_slice(b"/pull/");
+                address.extend_from_slice(number.as_slice());
+                self.cell(merge.repository.as_slice());
+                self.text(b"| ");
+                self.link(label.as_slice(), address.as_slice());
+                self.text(b" ");
+                self.cell(merge.merged.as_slice());
+                self.end_row();
+            }
+        }
+        self.text(b"\n");
+        Some(())
+    }
+
+    fn firm(&mut self) -> Option<()> {
+        self.heading(b"xoxd.ai");
+        self.paragraph(b"xoxd", b"x1 x2")?;
+        self.paragraph(b"xoxd", b"x3 x4")?;
+        self.text(b"- ");
+        self.link_by_id(b"xoxd")?;
+        self.text(b"\n- ");
+        self.link_by_id(b"xoxd-github")?;
+        self.text(b"\n- ");
+        self.link_by_id(b"gftb")?;
+        self.text(b"\n\n");
+        Some(())
+    }
+
+    fn contact(&mut self) -> Option<()> {
+        self.heading(b"Contact");
+        self.paragraph(b"contact", b"k1 k2")
+    }
+
+    fn build(&mut self) -> Option<()> {
+        let profile = self.profile;
+        self.heading(b"Build");
+        self.paragraph(b"build", b"b1 b2 b3")?;
+        self.text(b"| Checked | How |\n|---|---|\n");
+        for check in profile.checks.as_slice() {
+            self.cell(check.claim.as_slice());
+            self.cell(check.how.as_slice());
+            self.end_row();
+        }
+        self.text(b"\n");
+        self.sentences(b"build", b"b4 b5")?;
+        self.text(b"\n");
+        Some(())
+    }
+
+    fn all(&mut self) -> Option<()> {
+        self.top()?;
+        self.work()?;
+        self.code()?;
+        self.upstream()?;
+        self.firm()?;
+        self.contact()?;
+        self.build()?;
+        self.flush();
+        for &is_placed in self.placed.as_slice() {
+            if !is_placed {
+                return self.fail(MISSING);
+            }
+        }
+        Some(())
+    }
+}
+
+/// The page's segments, or the exit status of the first fault.
+pub fn compose(profile: &Profile) -> Result<Vec<Segment>, u8> {
+    let mut placed = Vec::new();
+    for _ in profile.sentences.as_slice() {
+        placed.push(false);
+    }
+    let mut composer = Composer { profile, segments: Vec::new(), run: Vec::new(), placed, fault: 0 };
+    let is_whole = composer.all().is_some();
+    let Composer { profile: _, segments, run: _, placed: _, fault } = composer;
+    if is_whole && fault == 0 { Ok(segments) } else { Err(if fault == 0 { MISSING } else { fault }) }
+}

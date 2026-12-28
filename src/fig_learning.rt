@@ -1,0 +1,36 @@
+//! Figure 3, `learning`: her equation, as a fraction.
+
+use alloc::vec::Vec;
+
+use crate::model::{Profile, Tone};
+use crate::svg;
+use crate::svg::Drawing;
+
+/// The fraction's bar. The line over it is 40 characters of size 28, which is this wide.
+const BAR_START: usize = 364;
+const BAR_WIDTH: usize = 672;
+
+/// The equation on one line, with a slash for the bar.
+pub fn describe(profile: &Profile) -> Vec<u8> {
+    let mut line = Vec::new();
+    line.extend_from_slice(profile.left.as_slice());
+    line.push(b' ');
+    line.extend_from_slice(profile.over.as_slice());
+    line.extend_from_slice(b" / ");
+    line.extend_from_slice(profile.under.as_slice());
+    line
+}
+
+/// The figure in one colour scheme. `None` if a part runs past its slot.
+pub fn draw(profile: &Profile, tone: &Tone) -> Option<Vec<u8>> {
+    let mut drawing = Drawing::new(1200, 140, b"Learning", describe(profile).as_slice());
+    let left = svg::Place { x: 164, y: 78, size: 28, weight: 400, anchor: svg::START, slot: 180 };
+    drawing.label(&left, tone.name.as_slice(), profile.left.as_slice());
+    let over = svg::Place { x: BAR_START, y: 56, size: 28, weight: 400, anchor: svg::START, slot: 796 };
+    drawing.label(&over, tone.ink.as_slice(), profile.over.as_slice());
+    drawing.rule(BAR_START, 71, BAR_WIDTH, 2, tone.mark.as_slice());
+    let under =
+        svg::Place { x: BAR_START + BAR_WIDTH / 2, y: 108, size: 28, weight: 400, anchor: svg::MIDDLE, slot: BAR_WIDTH };
+    drawing.label(&under, tone.ink.as_slice(), profile.under.as_slice());
+    drawing.finish()
+}

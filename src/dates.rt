@@ -1,0 +1,114 @@
+//! Dates as text, `YYYY-MM-DD`, and as days counted from the axis's first day. Rattle's library has no calendar.
+
+use alloc::vec::Vec;
+
+use crate::text;
+
+/// The axis runs from January 1 of the first year to January 1 of the last.
+pub const FIRST_YEAR: usize = 2017;
+pub const LAST_YEAR: usize = 2028;
+
+#[derive(Drop)]
+pub struct Date {
+    pub year: usize,
+    pub month: usize,
+    pub day: usize,
+}
+
+fn digit(text: &[u8], at: usize) -> Option<usize> {
+    let byte = *text.get(at)?;
+    if byte >= b'0' && byte <= b'9' { Some((byte - b'0') as usize) } else { None }
+}
+
+fn two_digits(text: &[u8], at: usize) -> Option<usize> {
+    Some(digit(text, at)? * 10 + digit(text, at + 1)?)
+}
+
+fn is_leap(year: usize) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn days_in(year: usize, month: usize) -> usize {
+    match month {
+        2 => {
+            if is_leap(year) { 29 } else { 28 }
+        }
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
+/// `None` unless the text is a day of the calendar, written `YYYY-MM-DD`.
+pub fn parse(text: &[u8]) -> Option<Date> {
+    if text.len() != 10 || *text.get(4)? != b'-' || *text.get(7)? != b'-' {
+        return None;
+    }
+    let year = two_digits(text, 0)? * 100 + two_digits(text, 2)?;
+    let month = two_digits(text, 5)?;
+    let day = two_digits(text, 8)?;
+    if month < 1 || month > 12 || day < 1 || day > days_in(year, month) {
+        return None;
+    }
+    Some(Date { year, month, day })
+}
+
+/// The days from the axis's first day to January 1 of that year. `None` for a year outside the axis.
+pub fn year_start(year: usize) -> Option<usize> {
+    if year < FIRST_YEAR || year > LAST_YEAR {
+        return None;
+    }
+    let mut days = 0;
+    let mut earlier = FIRST_YEAR;
+    while earlier < year {
+        days += if is_leap(earlier) { 366 } else { 365 };
+        earlier += 1;
+    }
+    Some(days)
+}
+
+/// The days from the axis's first day to that date. `None` for a date outside the axis.
+pub fn day_number(date: &Date) -> Option<usize> {
+    let mut days = year_start(date.year)?;
+    let mut month = 1;
+    while month < date.month {
+        days += days_in(date.year, month);
+        month += 1;
+    }
+    days += date.day - 1;
+    if days > year_start(LAST_YEAR)? {
+        return None;
+    }
+    Some(days)
+}
+
+/// The day number of a date as text. `None` if it is malformed or outside the axis.
+pub fn day_of(text: &[u8]) -> Option<usize> {
+    let date = parse(text)?;
+    day_number(&date)
+}
+
+fn push_month(page: &mut Vec<u8>, month: usize) {
+    match month {
+        1 => page.extend_from_slice(b"January"),
+        2 => page.extend_from_slice(b"February"),
+        3 => page.extend_from_slice(b"March"),
+        4 => page.extend_from_slice(b"April"),
+        5 => page.extend_from_slice(b"May"),
+        6 => page.extend_from_slice(b"June"),
+        7 => page.extend_from_slice(b"July"),
+        8 => page.extend_from_slice(b"August"),
+        9 => page.extend_from_slice(b"September"),
+        10 => page.extend_from_slice(b"October"),
+        11 => page.extend_from_slice(b"November"),
+        _ => page.extend_from_slice(b"December"),
+    }
+}
+
+/// As it is said: `April 1, 2027`.
+pub fn push_long(page: &mut Vec<u8>, date: &Date) {
+    push_month(page, date.month);
+    page.push(b' ');
+    text::push_number(page, date.day);
+    page.extend_from_slice(b", ");
+    text::push_number(page, date.year);
+}

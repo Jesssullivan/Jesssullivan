@@ -1,0 +1,19 @@
+-- What a reader of the page that the program wrote finds: the addresses of its link segments, in order, and no others.
+-- `Input` holds the segments that the program wrote beside the page, and `Output` the page's bytes. check.sh writes both.
+
+from Page.Input use segments
+from Page.Output use written
+from Page.Reading use only_listed
+from Rattle.page.specs use is_clean, links_in, page, urls
+from std.Bool use true
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+-- The program wrote the page that the spec describes, byte for byte. Rattle's prover would show this of every input.
+pub wrote_the_page : written ≡ page segments
+wrote_the_page = refl
+
+pub is_clean_input : is_clean segments ≡ true
+is_clean_input = refl
+
+pub verdict : links_in written ≡ urls segments
+verdict = ap links_in wrote_the_page ∙ only_listed segments is_clean_input

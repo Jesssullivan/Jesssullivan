@@ -1,0 +1,663 @@
+{
+  "schema": 1,
+  "as_of": "2026-12-27",
+  "person": {
+    "name": "Jess Sullivan",
+    "pronouns": "she/they",
+    "by": [
+      "https://xoxd.ai/people/"
+    ]
+  },
+  "photo": {
+    "path": "img/heron.png",
+    "alt": "Great Blue Heron",
+    "width": 672,
+    "sha256": "cd30b93bd8cc9e89872491449f2336bf1af8663e6726bf1abac2320e0d4a3cd2",
+    "by": [
+      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/header_image.png"
+    ]
+  },
+  "links": [
+    {
+      "id": "laboratories",
+      "label": "xoxd.ai/laboratories",
+      "url": "https://xoxd.ai/laboratories",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "pre-application",
+      "label": "pre-application",
+      "url": "https://xoxd.ai/city/pre-application.pdf",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "business-plan",
+      "label": "business plan",
+      "url": "https://xoxd.ai/city/business-plan.pdf",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "people",
+      "label": "xoxd.ai/people",
+      "url": "https://xoxd.ai/people/",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "xoxd",
+      "label": "xoxd.ai",
+      "url": "https://xoxd.ai/",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "xoxd-github",
+      "label": "xoxd-ai on GitHub",
+      "url": "https://github.com/xoxd-ai",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "gftb",
+      "label": "Great Falls Tool Bus",
+      "url": "https://greatfallstoolbus.org",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "mail",
+      "label": "jess@xoxd.ai",
+      "url": "mailto:jess@xoxd.ai",
+      "seen": null
+    },
+    {
+      "id": "contact",
+      "label": "xoxd.ai/contact",
+      "url": "https://xoxd.ai/contact",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "blog",
+      "label": "transscendsurvival.org",
+      "url": "https://transscendsurvival.org",
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "rattle",
+      "label": "Rattle",
+      "url": "https://github.com/anthropics/rattle",
+      "seen": "2026-12-27"
+    }
+  ],
+  "sentences": [
+    {
+      "id": "t3",
+      "section": "top",
+      "text": "Nice to meet you! ^w^",
+      "kind": "verbatim",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "t4",
+      "section": "top",
+      "text": "Jess is Founder, Principal Engineer, chief scientist and chief technology officer of xoxd.ai, in Lewiston, Maine.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/",
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "t5",
+      "section": "top",
+      "text": "She is an engineer, a musician and a birdwatcher.",
+      "kind": "restates",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/README.md#L19"
+      ],
+      "seen": null
+    },
+    {
+      "id": "t6",
+      "section": "top",
+      "text": "xoxd is her long-standing hacker tag. The firm carries it as its name.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "t7",
+      "section": "top",
+      "text": "The plan for xoxd.ai Laboratories is at {laboratories}.",
+      "kind": "own",
+      "by": [
+        "https://xoxd.ai/laboratories"
+      ],
+      "seen": null
+    },
+    {
+      "id": "t8",
+      "section": "top",
+      "text": "Two papers for the City of Lewiston are public: the {pre-application} and the {business-plan}.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/city/pre-application.pdf",
+        "https://xoxd.ai/city/business-plan.pdf"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w1",
+      "section": "work",
+      "text": "Before xoxd.ai, Jess grew the Ithaca Generator, a 501c3 makerspace, to more than 200 members.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w2",
+      "section": "work",
+      "text": "At Cornell she built and launched Merlin Sound ID, a bird song ID application, with the Cornell Lab of Ornithology.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w3",
+      "section": "work",
+      "text": "She built and ran the fab lab of Cornell's Department of Landscape Architecture and taught graduate students advanced GIS programming.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w4",
+      "section": "work",
+      "text": "At Plymouth State University she was the First Fellow of the D&M Makerspace and taught Intro to Electromechanics.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w5",
+      "section": "work",
+      "text": "She also taught advanced GIS programming there, founded the hacking club and taught CAD/CAM and reverse engineering.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w6",
+      "section": "work",
+      "text": "She ran Modern Alchemy, a board game bar in Ithaca, now closed.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w7",
+      "section": "work",
+      "text": "Past clients for GIS, survey and lidar work include New Hampshire towns, regional commissions and nonprofits. They also include medical and police departments and the National Park Service.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "w8",
+      "section": "work",
+      "text": "The full bio is at {people}.",
+      "kind": "own",
+      "by": [
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "c1",
+      "section": "code",
+      "text": "Some of the repositories under her account.",
+      "kind": "own",
+      "by": [
+        "https://github.com/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "u1",
+      "section": "upstream",
+      "text": "Pull requests merged into other projects.",
+      "kind": "own",
+      "by": [
+        "https://github.com/caddyserver/xcaddy/pull/238",
+        "https://github.com/chapel-lang/mason-registry/pull/77",
+        "https://github.com/ciscoheat/sveltekit-superforms/pull/678",
+        "https://github.com/diku-dk/futhark/pull/2365",
+        "https://github.com/ggml-org/llama.cpp/pull/29283",
+        "https://github.com/indutny/fft.js/pull/13",
+        "https://github.com/keepassxreboot/keepassxc/pull/13383",
+        "https://github.com/Klipper3d/klipper/pull/6112",
+        "https://github.com/laurent22/joplin/pull/3570",
+        "https://github.com/manaflow-ai/cmux/pull/1877",
+        "https://github.com/NixOS/nixpkgs/pull/516711",
+        "https://github.com/numtide/nix-vm-test/pull/172",
+        "https://github.com/rspamd/rspamd/pull/5923",
+        "https://github.com/shikijs/textmate-grammars-themes/pull/203"
+      ],
+      "seen": null
+    },
+    {
+      "id": "x1",
+      "section": "xoxd",
+      "text": "xoxd.ai develops and harbors semiautonomous systems that serve municipalities, grow hyperlocal economies and build technical literacy in the communities the laboratory serves.",
+      "kind": "verbatim",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "id": "x2",
+      "section": "xoxd",
+      "text": "xoxd.ai Laboratories is planned for Lewiston, with April 1, 2027 as the target.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/laboratories"
+      ],
+      "seen": null
+    },
+    {
+      "id": "x3",
+      "section": "xoxd",
+      "text": "Great Falls Tool Bus is a tool and outdoor gear lending library in a recycled Lewiston city bus, with its whole stack hostable inside the bus on solar power.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "x4",
+      "section": "xoxd",
+      "text": "Jess is its lead developer and a core stakeholder.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "k1",
+      "section": "contact",
+      "text": "Write to {mail}.",
+      "kind": "restates",
+      "by": [
+        "https://xoxd.ai/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "k2",
+      "section": "contact",
+      "text": "The firm's contact page is {contact}. Her blog is {blog}.",
+      "kind": "own",
+      "by": [
+        "https://xoxd.ai/contact",
+        "https://xoxd.ai/people/"
+      ],
+      "seen": null
+    },
+    {
+      "id": "b1",
+      "section": "build",
+      "text": "A program written in {rattle} prints this page and its figures from `data/profile.json`.",
+      "kind": "own",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "b2",
+      "section": "build",
+      "text": "One signed commit holds the data, the program and what it printed.",
+      "kind": "own",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "b3",
+      "section": "build",
+      "text": "Every picture on this page is a file in this repository.",
+      "kind": "own",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "b4",
+      "section": "build",
+      "text": "Not proved: the program's own source. The compiler is a research preview and its front end is trusted.",
+      "kind": "own",
+      "by": [
+        "https://github.com/anthropics/rattle"
+      ],
+      "seen": null
+    },
+    {
+      "id": "b5",
+      "section": "build",
+      "text": "Data read on {as_of}.",
+      "kind": "own",
+      "by": [
+        "https://github.com/Jesssullivan/Jesssullivan"
+      ],
+      "seen": null
+    }
+  ],
+  "roles": [
+    {
+      "name": "D&M Makerspace, Plymouth State University",
+      "short": "D&M Makerspace",
+      "role": "First fellow",
+      "where": "Plymouth, NH",
+      "from": 2017,
+      "to": 2020,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ]
+    },
+    {
+      "name": "Columbari.us LLC",
+      "short": "Columbari.us LLC",
+      "role": "Owner",
+      "where": "New Hampshire and New York",
+      "from": 2017,
+      "to": 2021,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ]
+    },
+    {
+      "name": "Merlin Sound ID, Cornell Lab of Ornithology",
+      "short": "Merlin Sound ID",
+      "role": "Computer vision software engineer",
+      "where": "Ithaca, NY",
+      "from": 2019,
+      "to": 2021,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/",
+        "https://xoxd.ai/projects"
+      ]
+    },
+    {
+      "name": "Ithaca Generator",
+      "short": "Ithaca Generator",
+      "role": "Membership chair and 3d printing captain",
+      "where": "Ithaca, NY",
+      "from": 2020,
+      "to": 2022,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ]
+    },
+    {
+      "name": "Landscape Architecture Makerspace, Cornell CALS",
+      "short": "Cornell CALS fab lab",
+      "role": "Fabrication laboratory manager",
+      "where": "Ithaca, NY",
+      "from": 2021,
+      "to": 2022,
+      "on": null,
+      "by": [
+        "https://xoxd.ai/projects"
+      ]
+    },
+    {
+      "name": "Healthcare practice",
+      "short": "Healthcare practice",
+      "role": "Lead developer and core stakeholder",
+      "where": "New York",
+      "from": 2023,
+      "to": "present",
+      "on": null,
+      "by": [
+        "https://xoxd.ai/"
+      ]
+    },
+    {
+      "name": "Great Falls Tool Bus",
+      "short": "Great Falls Tool Bus",
+      "role": "Lead developer and core stakeholder",
+      "where": "Lewiston, ME",
+      "from": 2026,
+      "to": "present",
+      "on": null,
+      "by": [
+        "https://xoxd.ai/"
+      ]
+    },
+    {
+      "name": "xoxd.ai Laboratories",
+      "short": "xoxd.ai Laboratories",
+      "role": null,
+      "where": "Lewiston",
+      "from": null,
+      "to": null,
+      "on": "2027-04-01",
+      "by": [
+        "https://xoxd.ai/laboratories"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "repository": "Jesssullivan/canon-megatank-reset",
+      "line": "A native Linux, key-free and cloud-free reset for the Canon G-series MegaTank ink absorber full error.",
+      "by": [
+        "https://xoxd.ai/llms.txt"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/hiberpower-ntfs",
+      "line": "ASM2362 NVMe recovery experiments and research around FTL corruption",
+      "by": [
+        "https://github.com/Jesssullivan/hiberpower-ntfs"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/MerlinAI-Interpreters",
+      "line": "Experiments, interpreter implementations, demos, data ingress tangents and lots of notes for birdsong identification  machine learning",
+      "by": [
+        "https://github.com/Jesssullivan/MerlinAI-Interpreters"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/tummycrypt",
+      "line": "Self-hosted file sync with end-to-end encryption, on-demand hydration and fleet sync.",
+      "by": [
+        "https://xoxd.ai/llms.txt"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/quickchpl",
+      "line": "Simple Property-Based Testing for Chapel Language",
+      "by": [
+        "https://github.com/Jesssullivan/quickchpl"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/XoxdWM",
+      "line": "An eye-gesture VR and BCI XWayland Emacs window manager.",
+      "by": [
+        "https://xoxd.ai/llms.txt"
+      ],
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Jesssullivan/DarwinNicUtil",
+      "line": "Extensible utility for out-of-band management and air-gapped network devices, mostly for institutional Macs.",
+      "by": [
+        "https://xoxd.ai/llms.txt"
+      ],
+      "seen": "2026-12-27"
+    }
+  ],
+  "upstream": [
+    {
+      "repository": "caddyserver/xcaddy",
+      "number": 238,
+      "merged": "2025-05-05",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "chapel-lang/mason-registry",
+      "number": 77,
+      "merged": "2026-01-16",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "ciscoheat/sveltekit-superforms",
+      "number": 678,
+      "merged": "2026-02-22",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "diku-dk/futhark",
+      "number": 2365,
+      "merged": "2026-02-10",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "ggml-org/llama.cpp",
+      "number": 29283,
+      "merged": "2026-09-25",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "indutny/fft.js",
+      "number": 13,
+      "merged": "2021-01-11",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "keepassxreboot/keepassxc",
+      "number": 13383,
+      "merged": "2026-05-27",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "Klipper3d/klipper",
+      "number": 6112,
+      "merged": "2023-03-28",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "laurent22/joplin",
+      "number": 3570,
+      "merged": "2020-08-02",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "manaflow-ai/cmux",
+      "number": 1877,
+      "merged": "2026-03-21",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "NixOS/nixpkgs",
+      "number": 516711,
+      "merged": "2026-06-04",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "numtide/nix-vm-test",
+      "number": 172,
+      "merged": "2026-04-22",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "rspamd/rspamd",
+      "number": 5923,
+      "merged": "2026-03-09",
+      "shown": true,
+      "seen": "2026-12-27"
+    },
+    {
+      "repository": "shikijs/textmate-grammars-themes",
+      "number": 203,
+      "merged": "2026-05-19",
+      "shown": true,
+      "seen": "2026-12-27"
+    }
+  ],
+  "equation": {
+    "left": "Learning =",
+    "over": "internet × (time + standards × Ambition)",
+    "under": "Difficulty",
+    "by": [
+      "https://github.com/Jesssullivan/Jesssullivan/blob/e0dbba4/CodeCogsEqn-1.png"
+    ]
+  },
+  "checks": [
+    {
+      "claim": "The page's Markdown links are the links that the program listed, in order, with no others.",
+      "how": "A proof in AnTT, checked against the built page on each build."
+    },
+    {
+      "claim": "Each of those addresses is in the data file.",
+      "how": "A test on each build."
+    },
+    {
+      "claim": "The committed page and figures equal what the build writes.",
+      "how": "A test compares them byte for byte."
+    },
+    {
+      "claim": "Each figure has a light and a dark file with the same shapes.",
+      "how": "A test swaps the colours and compares."
+    },
+    {
+      "claim": "No label runs past its slot. No output holds an em dash or an en dash.",
+      "how": "The program stops and writes nothing."
+    }
+  ]
+}

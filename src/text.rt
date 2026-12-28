@@ -1,0 +1,128 @@
+//! Counting, comparing and escaping text. Text is bytes in UTF-8.
+
+use alloc::vec::Vec;
+
+pub fn is_same(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < left.len() {
+        if left[i] != right[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+pub fn lacks(byte: u8, text: &[u8]) -> bool {
+    for &x in text {
+        if x == byte {
+            return false;
+        }
+    }
+    true
+}
+
+/// How many characters a text has: its bytes that do not continue a character.
+pub fn count(text: &[u8]) -> usize {
+    let mut characters = 0;
+    for &byte in text {
+        if byte < 0x80 || byte >= 0xc0 {
+            characters += 1;
+        }
+    }
+    characters
+}
+
+/// How wide a label of that size is drawn: three fifths of its size for each character.
+pub fn width(text: &[u8], size: usize) -> usize {
+    count(text) * size * 3 / 5
+}
+
+/// Whether a label of that size stays in a slot of that width. A character is taken as 62 hundredths of its size
+/// wide, which is wider than each of the figure's typefaces draws it.
+pub fn fits(text: &[u8], size: usize, slot: usize) -> bool {
+    let Some(sized) = count(text).checked_mul(size) else {
+        return false;
+    };
+    let Some(needed) = sized.checked_mul(62) else {
+        return false;
+    };
+    let Some(room) = slot.checked_mul(100) else {
+        return false;
+    };
+    needed <= room
+}
+
+/// Whether the text has U+2013 or U+2014.
+pub fn has_dash(text: &[u8]) -> bool {
+    let mut i = 2;
+    while i < text.len() {
+        if text[i - 2] == 0xe2 && text[i - 1] == 0x80 && (text[i] == 0x93 || text[i] == 0x94) {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// In decimal.
+pub fn push_number(text: &mut Vec<u8>, number: usize) {
+    let mut digits = [0u8; 20];
+    let mut start = 20;
+    let mut rest = number;
+    loop {
+        start -= 1;
+        digits[start] = b'0' + (rest % 10) as u8;
+        rest /= 10;
+        if rest == 0 {
+            break;
+        }
+    }
+    text.extend_from_slice(&digits[start..]);
+}
+
+/// For a cell of a Markdown table: a bar would end the cell, and a line's end the row.
+pub fn push_cell(page: &mut Vec<u8>, text: &[u8]) {
+    for &byte in text {
+        match byte {
+            b'|' => page.extend_from_slice(b"\\|"),
+            b'\n' | b'\r' => page.push(b' '),
+            _ => page.push(byte),
+        }
+    }
+}
+
+/// For the value of an attribute, and for the text of an element.
+pub fn push_escaped(page: &mut Vec<u8>, text: &[u8]) {
+    for &byte in text {
+        match byte {
+            b'&' => page.extend_from_slice(b"&amp;"),
+            b'<' => page.extend_from_slice(b"&lt;"),
+            b'>' => page.extend_from_slice(b"&gt;"),
+            b'"' => page.extend_from_slice(b"&quot;"),
+            b'\n' | b'\r' => page.push(b' '),
+            _ => page.push(byte),
+        }
+    }
+}
+
+/// The part after the last slash, or all of it.
+pub fn after_slash(text: &[u8]) -> &[u8] {
+    let mut start = 0;
+    let mut i = 0;
+    while i < text.len() {
+        if text[i] == b'/' {
+            start = i + 1;
+        }
+        i += 1;
+    }
+    &text[start..]
+}
+
+/// A letter of ASCII in lower case, and any other byte as it is.
+pub fn lower(byte: u8) -> u8 {
+    if byte >= b'A' && byte <= b'Z' { byte + 32 } else { byte }
+}

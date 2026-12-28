@@ -1,0 +1,10 @@
+-- Stands in for the module that the compiler makes from src/lib.rt, so that AnTT alone can check the specs.
+-- Text is a list of bytes. A width is the bytes of its attribute's value.
+from Prim.Native.Nat use ℕ
+from std.List use List
+
+pub data Segment : Type 0 where
+  Text : (text : List ℕ) → Segment
+  Link : (label address : List ℕ) → Segment
+  Image : (alt light dark width : List ℕ) → Segment
+  Photo : (path alt width : List ℕ) → Segment

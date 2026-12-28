@@ -1,0 +1,533 @@
+//! The rows of `data/profile.json` and `data/palette.json`, and every rule that they must keep.
+//! No other file states these rules.
+
+use alloc::vec::Vec;
+
+use crate::dates;
+use crate::json::Value;
+use crate::text;
+
+#[derive(Drop)]
+pub struct Link {
+    pub id: Vec<u8>,
+    pub label: Vec<u8>,
+    pub url: Vec<u8>,
+}
+
+#[derive(Drop)]
+pub struct Sentence {
+    pub id: Vec<u8>,
+    pub section: Vec<u8>,
+    pub text: Vec<u8>,
+    pub is_verbatim: bool,
+    /// Empty where no date is given.
+    pub seen: Vec<u8>,
+}
+
+/// When a role ran. The years are whole.
+#[derive(Drop)]
+pub enum Span {
+    Years(usize, usize),
+    ToPresent(usize),
+    /// A date that the public pages call a target.
+    Target(Vec<u8>),
+}
+
+#[derive(Drop)]
+pub struct Role {
+    pub name: Vec<u8>,
+    pub short: Vec<u8>,
+    pub role: Vec<u8>,
+    pub place: Vec<u8>,
+    pub span: Span,
+}
+
+#[derive(Drop)]
+pub struct Project {
+    pub repository: Vec<u8>,
+    pub line: Vec<u8>,
+    pub seen: Vec<u8>,
+}
+
+#[derive(Drop)]
+pub struct Merge {
+    pub repository: Vec<u8>,
+    pub number: usize,
+    pub merged: Vec<u8>,
+    pub is_shown: bool,
+}
+
+#[derive(Drop)]
+pub struct Check {
+    pub claim: Vec<u8>,
+    pub how: Vec<u8>,
+}
+
+#[derive(Drop)]
+pub struct Profile {
+    pub as_of: Vec<u8>,
+    pub name: Vec<u8>,
+    pub pronouns: Vec<u8>,
+    pub photo_path: Vec<u8>,
+    pub photo_alt: Vec<u8>,
+    pub photo_width: usize,
+    pub links: Vec<Link>,
+    pub sentences: Vec<Sentence>,
+    pub roles: Vec<Role>,
+    pub projects: Vec<Project>,
+    pub upstream: Vec<Merge>,
+    pub left: Vec<u8>,
+    pub over: Vec<u8>,
+    pub under: Vec<u8>,
+    pub checks: Vec<Check>,
+}
+
+/// The three colours of one scheme, each as `#` and six digits.
+#[derive(Drop)]
+pub struct Tone {
+    pub name: Vec<u8>,
+    pub mark: Vec<u8>,
+    pub ink: Vec<u8>,
+}
+
+#[derive(Drop)]
+pub struct Palette {
+    pub light: Tone,
+    pub dark: Tone,
+}
+
+// ---- Reading. `None` means that a field is missing or has the wrong type.
+
+fn copy(bytes: &[u8]) -> Vec<u8> {
+    let mut text = Vec::new();
+    text.extend_from_slice(bytes);
+    text
+}
+
+/// A text that is not empty.
+fn text_of(object: &Value, key: &[u8]) -> Option<Vec<u8>> {
+    let bytes = object.get(key)?.text()?;
+    if bytes.len() == 0 {
+        return None;
+    }
+    Some(copy(bytes))
+}
+
+/// A text, or an empty one for `null`.
+fn text_or_null(object: &Value, key: &[u8]) -> Option<Vec<u8>> {
+    let value = object.get(key)?;
+    if value.is_null() {
+        return Some(Vec::new());
+    }
+    Some(copy(value.text()?))
+}
+
+/// `by` is a list of addresses, with one at least.
+fn has_sources(object: &Value) -> bool {
+    let Some(value) = object.get(b"by") else {
+        return false;
+    };
+    let Some(sources) = value.list() else {
+        return false;
+    };
+    for source in sources {
+        if source.text().is_none() {
+            return false;
+        }
+    }
+    sources.len() > 0
+}
+
+fn link(row: &Value) -> Option<Link> {
+    text_or_null(row, b"seen")?;
+    Some(Link { id: text_of(row, b"id")?, label: text_of(row, b"label")?, url: text_of(row, b"url")? })
+}
+
+fn sentence(row: &Value) -> Option<Sentence> {
+    let kind = row.get(b"kind")?.text()?;
+    let is_verbatim = text::is_same(kind, b"verbatim");
+    if !is_verbatim && !text::is_same(kind, b"restates") && !text::is_same(kind, b"own") {
+        return None;
+    }
+    if !has_sources(row) {
+        return None;
+    }
+    Some(Sentence {
+        id: text_of(row, b"id")?,
+        section: text_of(row, b"section")?,
+        text: text_of(row, b"text")?,
+        is_verbatim,
+        seen: text_or_null(row, b"seen")?,
+    })
+}
+
+fn span(row: &Value) -> Option<Span> {
+    let on = text_or_null(row, b"on")?;
+    let from = row.get(b"from")?;
+    let to = row.get(b"to")?;
+    if on.len() > 0 {
+        if !from.is_null() || !to.is_null() {
+            return None;
+        }
+        return Some(Span::Target(on));
+    }
+    if let Some(word) = to.text() {
+        if !text::is_same(word, b"present") {
+            return None;
+        }
+        return Some(Span::ToPresent(from.number()?));
+    }
+    Some(Span::Years(from.number()?, to.number()?))
+}
+
+fn role(row: &Value) -> Option<Role> {
+    if !has_sources(row) {
+        return None;
+    }
+    Some(Role {
+        name: text_of(row, b"name")?,
+        short: text_of(row, b"short")?,
+        role: text_or_null(row, b"role")?,
+        place: text_of(row, b"where")?,
+        span: span(row)?,
+    })
+}
+
+fn project(row: &Value) -> Option<Project> {
+    if !has_sources(row) {
+        return None;
+    }
+    Some(Project {
+        repository: text_of(row, b"repository")?,
+        line: text_of(row, b"line")?,
+        seen: text_or_null(row, b"seen")?,
+    })
+}
+
+fn merge(row: &Value) -> Option<Merge> {
+    text_or_null(row, b"seen")?;
+    Some(Merge {
+        repository: text_of(row, b"repository")?,
+        number: row.get(b"number")?.number()?,
+        merged: text_of(row, b"merged")?,
+        is_shown: row.get(b"shown")?.flag()?,
+    })
+}
+
+fn check(row: &Value) -> Option<Check> {
+    Some(Check { claim: text_of(row, b"claim")?, how: text_of(row, b"how")? })
+}
+
+fn links(data: &Value) -> Option<Vec<Link>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"links")?.list()? {
+        rows.push(link(row)?);
+    }
+    Some(rows)
+}
+
+fn sentences(data: &Value) -> Option<Vec<Sentence>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"sentences")?.list()? {
+        rows.push(sentence(row)?);
+    }
+    Some(rows)
+}
+
+fn roles(data: &Value) -> Option<Vec<Role>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"roles")?.list()? {
+        rows.push(role(row)?);
+    }
+    Some(rows)
+}
+
+fn projects(data: &Value) -> Option<Vec<Project>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"projects")?.list()? {
+        rows.push(project(row)?);
+    }
+    Some(rows)
+}
+
+fn upstream(data: &Value) -> Option<Vec<Merge>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"upstream")?.list()? {
+        rows.push(merge(row)?);
+    }
+    Some(rows)
+}
+
+fn checks(data: &Value) -> Option<Vec<Check>> {
+    let mut rows = Vec::new();
+    for row in data.get(b"checks")?.list()? {
+        rows.push(check(row)?);
+    }
+    Some(rows)
+}
+
+/// The rows of `data/profile.json`.
+pub fn profile(data: &Value) -> Option<Profile> {
+    if data.get(b"schema")?.number()? != 1 {
+        return None;
+    }
+    let person = data.get(b"person")?;
+    let photo = data.get(b"photo")?;
+    let equation = data.get(b"equation")?;
+    if !has_sources(person) || !has_sources(photo) || !has_sources(equation) {
+        return None;
+    }
+    text_of(photo, b"sha256")?;
+    Some(Profile {
+        as_of: text_of(data, b"as_of")?,
+        name: text_of(person, b"name")?,
+        pronouns: text_of(person, b"pronouns")?,
+        photo_path: text_of(photo, b"path")?,
+        photo_alt: text_of(photo, b"alt")?,
+        photo_width: photo.get(b"width")?.number()?,
+        links: links(data)?,
+        sentences: sentences(data)?,
+        roles: roles(data)?,
+        projects: projects(data)?,
+        upstream: upstream(data)?,
+        left: text_of(equation, b"left")?,
+        over: text_of(equation, b"over")?,
+        under: text_of(equation, b"under")?,
+        checks: checks(data)?,
+    })
+}
+
+fn is_hex(colour: &[u8]) -> bool {
+    if colour.len() != 7 || colour[0] != b'#' {
+        return false;
+    }
+    let mut i = 1;
+    while i < 7 {
+        let byte = colour[i];
+        if !(byte >= b'0' && byte <= b'9') && !(byte >= b'a' && byte <= b'f') {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+fn colour(data: &Value, token: &[u8], scheme: &[u8]) -> Option<Vec<u8>> {
+    let hex = text_of(data.get(token)?, scheme)?;
+    if !is_hex(hex.as_slice()) {
+        return None;
+    }
+    Some(hex)
+}
+
+fn tone(data: &Value, scheme: &[u8]) -> Option<Tone> {
+    Some(Tone { name: colour(data, b"name", scheme)?, mark: colour(data, b"mark", scheme)?, ink: colour(data, b"ink", scheme)? })
+}
+
+/// The six colours of `data/palette.json`.
+pub fn palette(data: &Value) -> Option<Palette> {
+    if !has_sources(data) {
+        return None;
+    }
+    Some(Palette { light: tone(data, b"light")?, dark: tone(data, b"dark")? })
+}
+
+// ---- The rules of the rows
+
+/// An address goes between quotes and between brackets, so it has none of those and no space.
+fn is_address(address: &[u8]) -> bool {
+    text::lacks(b')', address) && text::lacks(b'"', address) && text::lacks(b' ', address)
+}
+
+/// Whether no label has a `]` and every address can stand in a link and in an attribute.
+pub fn has_clean_links(profile: &Profile) -> bool {
+    for link in profile.links.as_slice() {
+        if !text::lacks(b']', link.label.as_slice()) || !is_address(link.url.as_slice()) {
+            return false;
+        }
+    }
+    for project in profile.projects.as_slice() {
+        if !text::lacks(b']', project.repository.as_slice()) || !is_address(project.repository.as_slice()) {
+            return false;
+        }
+    }
+    for merge in profile.upstream.as_slice() {
+        if !is_address(merge.repository.as_slice()) {
+            return false;
+        }
+    }
+    is_address(profile.photo_path.as_slice())
+}
+
+/// Whether the first repository sorts before the second, with no regard to case, or is the same with a lower number.
+fn is_before(first: &Merge, second: &Merge) -> bool {
+    let left = first.repository.as_slice();
+    let right = second.repository.as_slice();
+    let mut i = 0;
+    while i < left.len() && i < right.len() {
+        let a = text::lower(left[i]);
+        let b = text::lower(right[i]);
+        if a != b {
+            return a < b;
+        }
+        i += 1;
+    }
+    if left.len() != right.len() {
+        return left.len() < right.len();
+    }
+    first.number < second.number
+}
+
+/// Whether the merged pull requests are in order, with none twice.
+pub fn is_sorted(profile: &Profile) -> bool {
+    let rows = profile.upstream.as_slice();
+    let mut i = 1;
+    while i < rows.len() {
+        if !is_before(&rows[i - 1], &rows[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// Whether each row that is given word for word says when it was last read at its source.
+pub fn has_seen_dates(profile: &Profile) -> bool {
+    for sentence in profile.sentences.as_slice() {
+        if sentence.is_verbatim && sentence.seen.len() == 0 {
+            return false;
+        }
+    }
+    for project in profile.projects.as_slice() {
+        if project.seen.len() == 0 {
+            return false;
+        }
+    }
+    true
+}
+
+// ---- Days. `None` means that a date is malformed or falls outside the axis.
+
+/// Where a role's mark starts and ends on the axis, in days.
+#[derive(Drop)]
+pub enum Mark {
+    Bar(usize, usize),
+    /// A bar that runs to the day the data was read.
+    Open(usize, usize),
+    Target(usize),
+}
+
+impl Mark {
+    /// The day that orders the marks.
+    pub fn first_day(&self) -> usize {
+        match self {
+            Mark::Bar(start, _) => *start,
+            Mark::Open(start, _) => *start,
+            Mark::Target(day) => *day,
+        }
+    }
+}
+
+#[derive(Drop)]
+pub struct Days {
+    pub roles: Vec<Mark>,
+    /// A day for each merged pull request, shown or not.
+    pub merges: Vec<usize>,
+}
+
+fn mark(span: &Span, today: usize) -> Option<Mark> {
+    match span {
+        Span::Years(from, to) => {
+            if *to < *from {
+                return None;
+            }
+            Some(Mark::Bar(dates::year_start(*from)?, dates::year_start(*to + 1)?))
+        }
+        Span::ToPresent(from) => {
+            let start = dates::year_start(*from)?;
+            if today < start {
+                return None;
+            }
+            Some(Mark::Open(start, today))
+        }
+        Span::Target(on) => Some(Mark::Target(dates::day_of(on.as_slice())?)),
+    }
+}
+
+fn is_date_or_empty(text: &[u8]) -> bool {
+    text.len() == 0 || dates::parse(text).is_some()
+}
+
+fn has_good_seen_dates(profile: &Profile) -> bool {
+    for sentence in profile.sentences.as_slice() {
+        if !is_date_or_empty(sentence.seen.as_slice()) {
+            return false;
+        }
+    }
+    for project in profile.projects.as_slice() {
+        if !is_date_or_empty(project.seen.as_slice()) {
+            return false;
+        }
+    }
+    true
+}
+
+/// The day of each mark of the two dated figures.
+pub fn days(profile: &Profile) -> Option<Days> {
+    if !has_good_seen_dates(profile) {
+        return None;
+    }
+    let today = dates::day_of(profile.as_of.as_slice())?;
+    let mut roles = Vec::new();
+    for role in profile.roles.as_slice() {
+        roles.push(mark(&role.span, today)?);
+    }
+    let mut merges = Vec::new();
+    for merge in profile.upstream.as_slice() {
+        merges.push(dates::day_of(merge.merged.as_slice())?);
+    }
+    Some(Days { roles, merges })
+}
+
+// ---- Text that the table, the figure and its alt text share
+
+/// `2017 to 2020`, `2023 to present` or `Target: April 1, 2027`.
+pub fn years(span: &Span) -> Vec<u8> {
+    let mut line = Vec::new();
+    match span {
+        Span::Years(from, to) => {
+            text::push_number(&mut line, *from);
+            line.extend_from_slice(b" to ");
+            text::push_number(&mut line, *to);
+        }
+        Span::ToPresent(from) => {
+            text::push_number(&mut line, *from);
+            line.extend_from_slice(b" to present");
+        }
+        Span::Target(on) => {
+            line.extend_from_slice(b"Target: ");
+            if let Some(date) = dates::parse(on.as_slice()) {
+                dates::push_long(&mut line, &date);
+            }
+        }
+    }
+    line
+}
+
+/// Role, place and years on one line. A target has no role, so its date comes first.
+pub fn detail(role: &Role) -> Vec<u8> {
+    let mut line = Vec::new();
+    let when = years(&role.span);
+    if role.role.len() == 0 {
+        line.extend_from_slice(when.as_slice());
+        line.extend_from_slice(b". ");
+        line.extend_from_slice(role.place.as_slice());
+        return line;
+    }
+    line.extend_from_slice(role.role.as_slice());
+    line.extend_from_slice(b". ");
+    line.extend_from_slice(role.place.as_slice());
+    line.extend_from_slice(b". ");
+    line.extend_from_slice(when.as_slice());
+    line
+}

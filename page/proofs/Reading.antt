@@ -1,0 +1,120 @@
+-- A reader of a clean page finds the addresses of its links, in order, and no others.
+
+from Prim.Native.Nat use ℕ
+from Rattle.page.specs use
+    image_text, in_address, is_clean, is_clean_segment, lacks, link_text, links_in, outside, page, photo_close,
+    photo_text, picture_close, scan, urls
+from Rattle.page.types use Image, Link, Photo, Segment, Text
+from std.Bool use Bool, false, true, ◌&&◌
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- A text with no "]" leaves the reader outside.
+pub skips : (text rest : List ℕ)
+    → lacks 93 text ≡ true
+    → scan outside (text ++ rest) ≡ scan outside rest
+skips [] rest _ = refl
+skips (byte ∷ text) rest clean = grind_qf (skips text rest)
+
+-- An address with no ")" is read whole, up to the ")" that ends it.
+pub reads : (start address rest : List ℕ)
+    → lacks 41 address ≡ true
+    → scan (in_address start) (address ++ (41 ∷ rest)) ≡ (start ++ address) ∷ scan outside rest
+reads start [] rest _ = ap (λ it. it ∷ scan outside rest) (sym (append-nil start))
+reads start (byte ∷ address) rest clean =
+    grind_qf (reads (start ++ [ byte ]) address rest, append_assoc start [ byte ] address)
+
+-- Two texts with no "]" make one.
+pub lacks_both : (first second : List ℕ)
+    → lacks 93 first ≡ true
+    → lacks 93 second ≡ true
+    → lacks 93 (first ++ second) ≡ true
+lacks_both [] second _ second_clean = second_clean
+lacks_both (byte ∷ first) second first_clean second_clean =
+    grind_qf (lacks_both first second, second_clean)
+
+both : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+both true b is_true = (refl, is_true)
+both false b is_true = (is_true, grind_qf)
+
+-- One link, whatever follows it
+pub reads_link : (label address rest : List ℕ)
+    → lacks 93 label ≡ true
+    → lacks 41 address ≡ true
+    → scan outside (link_text label address ++ rest) ≡ address ∷ scan outside rest
+reads_link label address rest label_clean address_clean =
+    ap (scan outside) (append_assoc label ([ 93, 40 ] ++ (address ++ [ 41 ])) rest)
+    ∙ skips label (([ 93, 40 ] ++ (address ++ [ 41 ])) ++ rest) label_clean
+    ∙ ap (scan (in_address [])) (append_assoc address [ 41 ] rest)
+    ∙ reads [] address rest address_clean
+
+-- The text of a figure has no "]", so the reader passes over it.
+pub image_lacks : (alt light dark width : List ℕ)
+    → lacks 93 alt ≡ true
+    → lacks 93 light ≡ true
+    → lacks 93 dark ≡ true
+    → lacks 93 width ≡ true
+    → lacks 93 (image_text alt light dark width) ≡ true
+image_lacks alt light dark width alt_clean light_clean dark_clean width_clean =
+    lacks_both dark _ dark_clean
+        (lacks_both light _ light_clean
+            (lacks_both alt _ alt_clean (lacks_both width picture_close width_clean refl)))
+
+-- So has the photo's.
+pub photo_lacks : (path alt width : List ℕ)
+    → lacks 93 path ≡ true
+    → lacks 93 alt ≡ true
+    → lacks 93 width ≡ true
+    → lacks 93 (photo_text path alt width) ≡ true
+photo_lacks path alt width path_clean alt_clean width_clean =
+    lacks_both path _ path_clean (lacks_both alt _ alt_clean (lacks_both width photo_close width_clean refl))
+
+image_clean : (alt light dark width : List ℕ)
+    → is_clean_segment (Image alt light dark width) ≡ true
+    → lacks 93 (image_text alt light dark width) ≡ true
+image_clean alt light dark width clean =
+    image_lacks alt light dark width
+        (both (lacks 93 alt) (lacks 93 light && (lacks 93 dark && lacks 93 width)) clean).0
+        (both (lacks 93 light) (lacks 93 dark && lacks 93 width)
+            (both (lacks 93 alt) (lacks 93 light && (lacks 93 dark && lacks 93 width)) clean).1).0
+        (both (lacks 93 dark) (lacks 93 width)
+            (both (lacks 93 light) (lacks 93 dark && lacks 93 width)
+                (both (lacks 93 alt) (lacks 93 light && (lacks 93 dark && lacks 93 width)) clean).1).1).0
+        (both (lacks 93 dark) (lacks 93 width)
+            (both (lacks 93 light) (lacks 93 dark && lacks 93 width)
+                (both (lacks 93 alt) (lacks 93 light && (lacks 93 dark && lacks 93 width)) clean).1).1).1
+
+photo_clean : (path alt width : List ℕ)
+    → is_clean_segment (Photo path alt width) ≡ true
+    → lacks 93 (photo_text path alt width) ≡ true
+photo_clean path alt width clean =
+    photo_lacks path alt width
+        (both (lacks 93 path) (lacks 93 alt && lacks 93 width) clean).0
+        (both (lacks 93 alt) (lacks 93 width) (both (lacks 93 path) (lacks 93 alt && lacks 93 width) clean).1).0
+        (both (lacks 93 alt) (lacks 93 width) (both (lacks 93 path) (lacks 93 alt && lacks 93 width) clean).1).1
+
+-- The property: the links in the page are the addresses of its link segments, for every list of segments.
+pub only_listed : (segments : List Segment)
+    → is_clean segments ≡ true
+    → links_in (page segments) ≡ urls segments
+only_listed [] _ = refl
+only_listed (Text text ∷ rest) clean =
+    skips text (page rest) (both (lacks 93 text) (is_clean rest) clean).0
+    ∙ only_listed rest (both (lacks 93 text) (is_clean rest) clean).1
+only_listed (Link label address ∷ rest) clean =
+    reads_link label address (page rest)
+        (both (lacks 93 label) (lacks 41 address)
+            (both (lacks 93 label && lacks 41 address) (is_clean rest) clean).0).0
+        (both (lacks 93 label) (lacks 41 address)
+            (both (lacks 93 label && lacks 41 address) (is_clean rest) clean).0).1
+    ∙ ap (λ it. address ∷ it)
+        (only_listed rest (both (lacks 93 label && lacks 41 address) (is_clean rest) clean).1)
+only_listed (Image alt light dark width ∷ rest) clean =
+    skips (image_text alt light dark width) (page rest)
+        (image_clean alt light dark width
+            (both (is_clean_segment (Image alt light dark width)) (is_clean rest) clean).0)
+    ∙ only_listed rest (both (is_clean_segment (Image alt light dark width)) (is_clean rest) clean).1
+only_listed (Photo path alt width ∷ rest) clean =
+    skips (photo_text path alt width) (page rest)
+        (photo_clean path alt width (both (is_clean_segment (Photo path alt width)) (is_clean rest) clean).0)
+    ∙ only_listed rest (both (is_clean_segment (Photo path alt width)) (is_clean rest) clean).1
