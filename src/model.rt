@@ -145,7 +145,7 @@ pub const BAD_DATE: u8 = 8;
 pub const NOT_SORTED: u8 = 9;
 pub const NOT_LISTED: u8 = 20;
 pub const NOT_PUBLIC: u8 = 21;
-pub const NOT_PINNED: u8 = 25;
+pub const NO_PROJECT: u8 = 25;
 pub const NOT_CONSECUTIVE: u8 = 26;
 
 // ---- Reading. `None` means that a field is missing or has the wrong type.
@@ -418,8 +418,40 @@ fn merge(row: &Value) -> Option<Merge> {
     Some(Merge { repository: text_of(row, b"repository")?, number: row.get(b"number")?.number()?, merged: text_of(row, b"merged")? })
 }
 
+/// A post's title as the page can print it. A character that Markdown or HTML would read, and a dash, becomes
+/// a character reference, so the title shows as her feed gives it and no title can stop the day's build.
+fn printable(title: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < title.len() {
+        let byte = title[i];
+        if byte == 0xe2 && i + 2 < title.len() && title[i + 1] == 0x80 && (title[i + 2] == 0x93 || title[i + 2] == 0x94) {
+            if title[i + 2] == 0x93 {
+                out.extend_from_slice(b"&#8211;");
+            } else {
+                out.extend_from_slice(b"&#8212;");
+            }
+            i += 3;
+        } else {
+            // In order: & < > [ ] * _ ` \ |
+            let is_read = byte == 0x26 || byte == 0x3c || byte == 0x3e || byte == 0x5b || byte == 0x5d || byte == 0x2a
+                || byte == 0x5f || byte == 0x60 || byte == 0x5c || byte == 0x7c;
+            if is_read {
+                out.extend_from_slice(b"&#");
+                text::push_number(&mut out, byte as usize);
+                out.push(b';');
+            } else {
+                out.push(byte);
+            }
+            i += 1;
+        }
+    }
+    out
+}
+
 fn post(row: &Value) -> Option<Post> {
-    Some(Post { title: text_of(row, b"title")?, url: text_of(row, b"url")?, date: text_of(row, b"date")? })
+    let title = text_of(row, b"title")?;
+    Some(Post { title: printable(title.as_slice()), url: text_of(row, b"url")?, date: text_of(row, b"date")? })
 }
 
 fn has_text(rows: &[Vec<u8>], wanted: &[u8]) -> bool {
@@ -530,7 +562,7 @@ pub fn snapshot(data: &Value, profile: &Profile) -> Result<Snapshot, u8> {
             }
         }
         if !is_found {
-            return Err(NOT_PINNED);
+            return Err(NO_PROJECT);
         }
     }
     Ok(Snapshot { as_of: copy(as_of), today, repos, first_day, counts, merges, posts })

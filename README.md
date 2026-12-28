@@ -4,7 +4,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/hello-dark.svg"><img src="img/hello-light.svg" alt="Full Stack Engineer | DevSecOps | Agent Orchestration | ML/HPC" width="100%"></picture>
 
-[<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/blog-dark.svg"><img src="img/chips/blog-light.svg" alt="Blog: transscendsurvival.org" width="238"></picture>](https://transscendsurvival.org) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/cv-dark.svg"><img src="img/chips/cv-light.svg" alt="CV: PDF" width="87"></picture>](https://transscendsurvival.org/cv) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/sponsor-dark.svg"><img src="img/chips/sponsor-light.svg" alt="Sponsor: Jesssullivan" width="188"></picture>](https://github.com/sponsors/Jesssullivan) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/xoxd-dark.svg"><img src="img/chips/xoxd-light.svg" alt="xoxd.ai" width="83"></picture>](https://xoxd.ai/)
+[<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/blog-dark.svg"><img src="img/chips/blog-light.svg" alt="Blog: transscendsurvival.org" width="238"></picture>](https://transscendsurvival.org) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/cv-dark.svg"><img src="img/chips/cv-light.svg" alt="CV: web and PDF" width="145"></picture>](https://transscendsurvival.org/cv) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/sponsor-dark.svg"><img src="img/chips/sponsor-light.svg" alt="Sponsor: Jesssullivan" width="188"></picture>](https://github.com/sponsors/Jesssullivan) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/xoxd-dark.svg"><img src="img/chips/xoxd-light.svg" alt="xoxd.ai" width="83"></picture>](https://xoxd.ai/)
 
 [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/ask-dark.svg"><img src="img/chips/ask-light.svg" alt="Ask me a question: why are you so cool?" width="317"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=Why+are+you+so+cool%3F&body=%F0%9F%A4%94+No+but+seriously+though...&labels=question) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/hire-dark.svg"><img src="img/chips/hire-light.svg" alt="Hire me: I have budget" width="195"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I%27d+like+to+hire+you&body=Hi+Jess%21%0A%0AWe+have+a+role+that+might+interest+you...%0A%0A**Company%3A**+%0A**Role%3A**+%0A**Compensation%3A**+&labels=opportunity) [<picture><source media="(prefers-color-scheme: dark)" srcset="img/chips/work-dark.svg"><img src="img/chips/work-light.svg" alt="Work for me: let's build together" width="274"></picture>](https://github.com/Jesssullivan/Jesssullivan/issues/new?title=I+want+to+work+with+you&body=Hi+Jess%21%0A%0AI+saw+your+work+and+I%27d+love+to+collaborate...%0A%0A**About+me%3A**+%0A**What+I+bring%3A**+&labels=collaboration)
 
@@ -78,7 +78,7 @@ Each mark is one of her public repositories. Two that share topics and a languag
 | Another language, or none set | 2 |
 | All on the chart | 74 |
 
-Seven that she pins, each with its own description.
+Some of the repositories under her account.
 
 | Project | What it is |
 |---|---|
@@ -220,7 +220,7 @@ Pull requests merged into other projects.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="img/year-dark.svg"><img src="img/year-light.svg" alt="Contributions by day for the last year: 96,494 in all. The table below gives each month." width="100%"></picture>
 
-Contributions by day, as her public GitHub calendar counts them. The calendar counts work in private repositories and names none of it.
+Contributions by day, as her public GitHub calendar counts them. The calendar counts work in private repositories and names none of it. The day's refresh of this page is a commit in her name, so each day that it runs counts as a day active.
 
 | Month | Contributions | Days active |
 |---|---|---|
@@ -282,7 +282,7 @@ A program written in [Rattle](https://github.com/anthropics/rattle) prints this 
 | The page's Markdown links are the links that the program listed, in order, with no others. | A proof in AnTT, checked against the built page on each build. |
 | On the chart, no name covers another name or another repository's mark, and each is on the canvas. | AnTT computes it from the day's certificate, `built/Built.antt`. |
 | Each month's count is the sum of its days, and the year's count is the sum of the months. | The same. |
-| Each text ink is 4.5 to 1 or more against its ground, and each mark 3 to 1 or more. | The same. |
+| Each ink at full strength, against the plain ground, is 4.5 to 1 or more for text and 3 to 1 or more for a mark. A fainter mark, such as a quiet day's cell or a line of density, is not checked. | The same. |
 | Each address on the page is in the data, and each name on the chart is a public repository. | Two tests on each build. |
 | The committed page, figures and certificate equal what the build writes. | A test compares them byte for byte. |
 | Each figure has a light and a dark file with the same shapes. | A test swaps the colours and compares. |

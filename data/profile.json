@@ -139,7 +139,7 @@
       "id": "cv",
       "group": "find",
       "label": "CV",
-      "value": "PDF",
+      "value": "web and PDF",
       "hue": "third",
       "url": "https://transscendsurvival.org/cv",
       "by": [
@@ -440,7 +440,7 @@
       "id": "r3",
       "section": "repositories",
       "kind": "own",
-      "text": "Seven that she pins, each with its own description.",
+      "text": "Some of the repositories under her account.",
       "by": [
         "https://github.com/Jesssullivan"
       ],
@@ -490,6 +490,16 @@
       "text": "Contributions by day, as her public GitHub calendar counts them. The calendar counts work in private repositories and names none of it.",
       "by": [
         "https://github.com/Jesssullivan"
+      ],
+      "seen": null
+    },
+    {
+      "id": "y2",
+      "section": "year",
+      "kind": "own",
+      "text": "The day's refresh of this page is a commit in her name, so each day that it runs counts as a day active.",
+      "by": [
+        "https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference"
       ],
       "seen": null
     },
@@ -916,7 +926,7 @@
       "how": "The same."
     },
     {
-      "claim": "Each text ink is 4.5 to 1 or more against its ground, and each mark 3 to 1 or more.",
+      "claim": "Each ink at full strength, against the plain ground, is 4.5 to 1 or more for text and 3 to 1 or more for a mark. A fainter mark, such as a quiet day's cell or a line of density, is not checked.",
       "how": "The same."
     },
     {

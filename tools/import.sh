@@ -3,8 +3,9 @@
 # data/profile.json that is given word for word against the page it cites.
 # Usage: just import, in this repository's folder. It is the one step that reads the network. It sends no token,
 # so GitHub cannot answer with a private repository.
-# Exit status: 0 if the snapshot is written and every word holds. 5 if a read failed, and then nothing is changed.
-# 6 if the snapshot is written and a row that is given word for word no longer holds.
+# Exit status: 0 if the snapshot is written and every word holds. 5 if a read failed, gave part of its answer or
+# lacks a merged pull request that the last snapshot holds, and then nothing is changed. 6 if the snapshot is
+# written and a row that is given word for word no longer holds.
 unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN
 # sort and join have to agree on the order.
 export LC_ALL=C
@@ -85,11 +86,25 @@ page=1
 while :; do
   file=$(fetch "https://api.github.com/search/issues?q=is%3Apr+is%3Amerged+author%3A$login+-user%3A$login$own&per_page=100&page=$page") \
     || stop "the search for merged pull requests does not answer"
+  # GitHub can answer 200 with part of the result, and says so.
+  [ "$(jq '.incomplete_results' "$file")" = false ] || stop "the search for merged pull requests gave part of its answer"
+  [ "$page" != 1 ] || found=$(jq '.total_count' "$file")
   jq -c '.items[] | {repository: (.repository_url | sub(".*/repos/"; "")), number, merged: .pull_request.merged_at[:10]}' "$file" >> "$work/merges.jsonl"
   [ "$(jq '.items | length' "$file")" = 100 ] || break
   page=$((page + 1))
   [ "$page" -le 5 ] || stop "more than five pages of merged pull requests"
 done
+[ "$(wc -l < "$work/merges.jsonl")" = "$found" ] || stop "the search counts $found merged pull requests and gave $(wc -l < "$work/merges.jsonl")"
+# A merged pull request stays merged. So each one that the last snapshot holds, in a project that the profile
+# still lists, has to be in this read. If a project was renamed or removed, a pull request mends the snapshot.
+if [ -f data/snapshot.json ]; then
+  missing=$(jq -r -n --slurpfile last data/snapshot.json --slurpfile merges "$work/merges.jsonl" --slurpfile profile "$profile" '
+    ($profile[0].upstream.projects | map(ascii_downcase)) as $listed
+    | ($merges | map("\(.repository | ascii_downcase)#\(.number)")) as $read
+    | [$last[0].merges[]? | select(.repository | ascii_downcase | IN($listed[])) | "\(.repository)#\(.number)"
+        | select((ascii_downcase | IN($read[])) | not)] | join(" ")') || stop "the last snapshot could not be read"
+  [ -z "$missing" ] || stop "the search lacks a merged pull request that the last snapshot holds: $missing"
+fi
 
 # Her five newest posts.
 file=$(fetch "https://transscendsurvival.org/feed.json") || stop "the feed does not answer"

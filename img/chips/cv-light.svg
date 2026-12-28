@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="87" height="24" viewBox="0 0 87 24" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
-<title>CV: PDF</title>
-<desc>CV: PDF</desc>
-<rect x="0" y="0" width="87" height="24" rx="12" fill="#ffffff"/>
-<path d="M41 1h34a11 11 0 0 1 0 22h-34Z" fill="#476332" fill-opacity=".22"/>
-<text x="49" y="16" font-size="12" fill="#20354a" textLength="21.6" lengthAdjust="spacing">PDF</text>
-<rect x="0.5" y="0.5" width="86" height="23" rx="11.5" fill="none" stroke="#476332" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="24" viewBox="0 0 145 24" role="img" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<title>CV: web and PDF</title>
+<desc>CV: web and PDF</desc>
+<rect x="0" y="0" width="145" height="24" rx="12" fill="#ffffff"/>
+<path d="M41 1h92a11 11 0 0 1 0 22h-92Z" fill="#476332" fill-opacity=".22"/>
+<text x="49" y="16" font-size="12" fill="#20354a" textLength="79.2" lengthAdjust="spacing">web and PDF</text>
+<rect x="0.5" y="0.5" width="144" height="23" rx="11.5" fill="none" stroke="#476332" stroke-width="1"/>
 <circle cx="12" cy="12" r="3" fill="#476332"/>
 <text x="20" y="16" font-size="12" font-weight="700" fill="#20354a" textLength="14.4" lengthAdjust="spacing">CV</text>
 </svg>

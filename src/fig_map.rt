@@ -27,6 +27,15 @@ const BOTTOM: isize = 412;
 const APART: isize = 19;
 /// Where the key starts.
 const KEY: isize = 452;
+/// The key stays between these two, and a row of it is this high.
+const KEY_LEFT: isize = 16;
+const KEY_RIGHT: isize = 824;
+const KEY_ROW: isize = 20;
+/// The room between two entries of the key: this much if they fit, and never less than the second.
+const KEY_GAP: isize = 20;
+const KEY_GAP_LEAST: isize = 12;
+/// How strong the plate behind a name is, in hundredths of the ground.
+const PLATE: usize = 86;
 
 pub const BAD_EMBEDDING: u8 = 24;
 pub const BAD_BOX: u8 = 23;
@@ -45,7 +54,7 @@ pub struct Chart {
     pub recent_count: usize,
 }
 
-fn is_pinned(profile: &Profile, repo: &Repo) -> bool {
+fn is_listed(profile: &Profile, repo: &Repo) -> bool {
     for project in profile.projects.as_slice() {
         if text::is_same(text::after_slash(project.repository.as_slice()), repo.name.as_slice()) {
             return true;
@@ -63,7 +72,7 @@ fn outranks(first: &Repo, second: &Repo) -> bool {
     text::is_before(second.pushed.as_slice(), first.pushed.as_slice())
 }
 
-/// The order in which names are tried: the pinned projects as the profile lists them, then the rest by rank.
+/// The order in which names are tried: the projects that the profile lists, in its order, then the rest by rank.
 fn naming_order(profile: &Profile, repos: &[Repo], placed: &[usize]) -> Vec<usize> {
     let mut order: Vec<usize> = Vec::new();
     for project in profile.projects.as_slice() {
@@ -75,13 +84,13 @@ fn naming_order(profile: &Profile, repos: &[Repo], placed: &[usize]) -> Vec<usiz
             i += 1;
         }
     }
-    let pinned = order.len();
+    let listed = order.len();
     let mut i = 0;
     while i < placed.len() {
-        if !is_pinned(profile, &repos[placed[i]]) {
+        if !is_listed(profile, &repos[placed[i]]) {
             order.push(i);
             let mut at = order.len() - 1;
-            while at > pinned && outranks(&repos[placed[order[at]]], &repos[placed[order[at - 1]]]) {
+            while at > listed && outranks(&repos[placed[order[at]]], &repos[placed[order[at - 1]]]) {
                 let held = order[at];
                 order[at] = order[at - 1];
                 order[at - 1] = held;
@@ -156,7 +165,11 @@ pub fn chart(profile: &Profile, snapshot: &Snapshot) -> Result<Chart, u8> {
     }
     let frame = Box { x: 80, y: 80, w: (WIDTH as isize) * 10 - 160, h: (KEY - 4) * 10 - 80 };
     let order = naming_order(profile, repos, placed.as_slice());
-    let names = label::place(points.as_slice(), widths.as_slice(), order.as_slice(), figure::BODY, &frame);
+    let ranked = label::place(points.as_slice(), widths.as_slice(), recent.as_slice(), order.as_slice(), figure::BODY, &frame, label::MOST, Vec::new());
+    // A mark that stands alone draws the eye, so it gets its name too.
+    let apart = label::alone(points.as_slice(), order.as_slice());
+    let most = ranked.len() + apart.len();
+    let names = label::place(points.as_slice(), widths.as_slice(), recent.as_slice(), apart.as_slice(), figure::BODY, &frame, most, ranked);
     // No name may cover another name or another repository's mark, and each mark stays in the frame.
     for point in points.as_slice() {
         if point.x < LEFT || point.x > RIGHT || point.y < TOP || point.y > BOTTOM {
@@ -257,46 +270,114 @@ pub fn describe(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Vec<u8
     line
 }
 
+/// A family's entry in the key: its short name and its count.
+fn entry(short: &[u8], count: usize) -> Vec<u8> {
+    let mut name = text::copy(short);
+    name.push(b' ');
+    text::push_number(&mut name, count);
+    name
+}
+
+/// Where a family's entry stands in the key.
+#[derive(Drop)]
+struct Slot {
+    family: usize,
+    row: isize,
+    x: isize,
+}
+
+/// The key's entries, laid out between its two edges. They stand on one row while the room between two is
+/// `KEY_GAP_LEAST` or more. Past that they take as many rows as they need, so a count of any length fits.
+fn slots(profile: &Profile, chart: &Chart) -> Vec<Slot> {
+    let mut widths: Vec<isize> = Vec::new();
+    let mut held: Vec<usize> = Vec::new();
+    let mut sum: isize = 0;
+    let mut family = 0;
+    for row in profile.families.as_slice() {
+        if chart.counts[family] > 0 {
+            let name = entry(row.short.as_slice(), chart.counts[family]);
+            let wide = 18 + (figure::label_width(name.as_slice(), figure::BODY, 0) + 9) / 10;
+            widths.push(wide);
+            held.push(family);
+            sum += wide;
+        }
+        family += 1;
+    }
+    let room = KEY_RIGHT - KEY_LEFT;
+    let mut gap = KEY_GAP;
+    let mut is_one_row = true;
+    if held.len() > 1 {
+        let between = (held.len() as isize) - 1;
+        if sum + between * KEY_GAP_LEAST > room {
+            is_one_row = false;
+        } else if sum + between * KEY_GAP > room {
+            gap = (room - sum) / between;
+        }
+    }
+    let mut placed = Vec::new();
+    let mut x = KEY_LEFT;
+    let mut row: isize = 0;
+    let mut i = 0;
+    while i < held.len() {
+        if !is_one_row && x > KEY_LEFT && x + widths[i] > KEY_RIGHT {
+            row += 1;
+            x = KEY_LEFT;
+        }
+        placed.push(Slot { family: held[i], row, x });
+        x += widths[i] + gap;
+        i += 1;
+    }
+    placed
+}
+
+/// How many rows the key's entries take.
+fn rows(placed: &[Slot]) -> isize {
+    let mut most: isize = 0;
+    for slot in placed {
+        if slot.row > most {
+            most = slot.row;
+        }
+    }
+    most + 1
+}
+
 /// The key under the chart: the count, a bar split by family, each family's shape and name, and a note.
-fn key(figure: &mut Figure, profile: &Profile, chart: &Chart) {
+fn key(figure: &mut Figure, profile: &Profile, chart: &Chart, placed: &[Slot]) {
     let total = chart.placed.len();
     let mut caption = Vec::new();
     text::push_number(&mut caption, total);
     caption.extend_from_slice(b" public repositories, placed by shared topics and language");
-    figure.small(16, KEY + 10, figure::START, palette::SOFT, caption.as_slice());
-    let mut x: isize = 16;
+    figure.small(KEY_LEFT, KEY + 10, figure::START, palette::SOFT, caption.as_slice());
+    let mut x: isize = KEY_LEFT;
     let mut family = 0;
     while family < 6 {
-        let wide = (808 * chart.counts[family] / total) as isize;
+        let wide = (((KEY_RIGHT - KEY_LEFT) as usize) * chart.counts[family] / total) as isize;
         if wide > 2 {
             figure.rect(x, KEY + 20, wide - 2, 8, 0, hue(family), if family == 5 { 45 } else { 100 });
         }
         x += wide;
         family += 1;
     }
-    x = 16;
-    family = 0;
-    for row in profile.families.as_slice() {
-        if chart.counts[family] > 0 {
-            let mut name = text::copy(row.short.as_slice());
-            name.push(b' ');
-            text::push_number(&mut name, chart.counts[family]);
-            shape(figure, family, x + 6, KEY + 48, 0);
-            let taken = figure.label(x + 18, KEY + 52, figure::BODY, 400, figure::START, palette::INK, name.as_slice(), 0);
-            x += 18 + taken.w / 10 + 20;
-        }
-        family += 1;
+    for slot in placed {
+        let name = entry(profile.families[slot.family].short.as_slice(), chart.counts[slot.family]);
+        let down = slot.row * KEY_ROW;
+        shape(figure, slot.family, slot.x + 6, KEY + 48 + down, 0);
+        figure.label(slot.x + 18, KEY + 52 + down, figure::BODY, 400, figure::START, palette::INK, name.as_slice(), 0);
     }
-    figure.ring(22, KEY + 68, 60, palette::NOW, 15);
+    let down = (rows(placed) - 1) * KEY_ROW;
+    figure.ring(KEY_LEFT + 6, KEY + 68 + down, 60, palette::NOW, 15);
     let mut note = text::copy(b"pushed in the last 30 days: ");
     text::push_number(&mut note, chart.recent_count);
     note.extend_from_slice(b". Lines are levels of density. Across and down carry no meaning.");
-    figure.label(34, KEY + 72, figure::BODY, 400, figure::START, palette::SOFT, note.as_slice(), 0);
+    figure.label(KEY_LEFT + 18, KEY + 72 + down, figure::BODY, 400, figure::START, palette::SOFT, note.as_slice(), 0);
 }
 
-/// The figure. Its `fits` says whether every label stays on the canvas.
+/// The figure. Its `fits` says whether every label stays on the canvas. It grows by a row for each row that the
+/// key takes past its first.
 pub fn draw(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Figure {
-    let mut figure = Figure::new(WIDTH, HEIGHT, b"Repositories", describe(profile, snapshot, chart).as_slice());
+    let placed = slots(profile, chart);
+    let height = HEIGHT + ((rows(placed.as_slice()) - 1) * KEY_ROW) as usize;
+    let mut figure = Figure::new(WIDTH, height, b"Repositories", describe(profile, snapshot, chart).as_slice());
     figure.ground();
     for point in chart.points.as_slice() {
         figure.glow(point.x, point.y, field::REACH);
@@ -308,6 +389,19 @@ pub fn draw(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Figure {
     figure.stroke(field::contour(&grid, grid.peak * 38 / 100).as_slice(), palette::MARK, 56, 10);
     figure.stroke(field::contour(&grid, grid.peak * 62 / 100).as_slice(), palette::MARK, 72, 14);
     figure.is_round = false;
+    // A plate of the ground behind each name, so that its ink stands on the ground and not on a line or the glow.
+    // It is the box that the certificate holds for the name, which meets no other name and no other mark.
+    for name in chart.names.as_slice() {
+        let mut plate = figure.start(figure::RECT);
+        plate.a = name.taken.x;
+        plate.b = name.taken.y;
+        plate.c = name.taken.w;
+        plate.d = name.taken.h;
+        plate.radius = 30;
+        plate.fill = palette::GROUND;
+        plate.strength = PLATE;
+        figure.push(plate);
+    }
     let mut i = 0;
     while i < chart.points.len() {
         let point = &chart.points[i];
@@ -321,9 +415,9 @@ pub fn draw(profile: &Profile, snapshot: &Snapshot, chart: &Chart) -> Figure {
     }
     for name in chart.names.as_slice() {
         let repo = &snapshot.repos[chart.placed[name.at]];
-        let weight = if is_pinned(profile, repo) { 700 } else { 400 };
+        let weight = if is_listed(profile, repo) { 700 } else { 400 };
         figure.label(name.x, name.y, figure::BODY, weight, name.anchor, palette::INK, repo.name.as_slice(), 0);
     }
-    key(&mut figure, profile, chart);
+    key(&mut figure, profile, chart, placed.as_slice());
     figure
 }

@@ -88,20 +88,24 @@ abbrev pub names : List Name
 names = [
   name 9 (box 1820 1732 1480 164),
   name 25 (box 480 2082 1120 164),
-  name 64 (box 2350 822 760 164),
+  name 64 (box 2350 782 760 164),
   name 43 (box 5380 1922 688 164),
   name 69 (box 5160 462 472 164),
   name 66 (box 3070 2602 400 164),
-  name 29 (box 5396 1052 904 164),
-  name 56 (box 3764 1352 1192 164),
+  name 29 (box 5356 1052 904 164),
+  name 56 (box 3764 1312 1192 164),
   name 22 (box 1614 3092 976 164),
   name 70 (box 4300 2742 760 164),
   name 71 (box 3356 2962 688 164),
   name 26 (box 3900 362 976 164),
   name 67 (box 4962 2462 2056 164),
   name 16 (box 4906 3442 904 164),
-  name 57 (box 740 2782 904 164),
-  name 13 (box 1242 2502 1408 164)
+  name 57 (box 780 2782 904 164),
+  name 13 (box 1202 2502 1408 164),
+  name 51 (box 6340 2142 1480 164),
+  name 24 (box 6852 492 688 164),
+  name 40 (box 1180 3532 1264 164),
+  name 7 (box 2550 4042 1408 164)
 ]
 
 pub marks_fit : all_inside 8400 5360 marks ≡ true

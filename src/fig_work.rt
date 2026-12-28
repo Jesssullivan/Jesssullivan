@@ -63,10 +63,12 @@ fn draw_row(figure: &mut Figure, axis: &Axis, role: &Role, top: isize) -> Option
     };
     let detail = model::detail(role);
     let wide = figure::label_width(detail.as_slice(), figure::SMALL, 0) / 10;
-    if start + wide > axis::RIGHT {
-        // A line too long to start under its bar ends short of the line of today, so the two do not cross.
-        let end = axis::x_of(axis, axis.today)? - 6;
-        figure.label(end, top + 31, figure::SMALL, 400, figure::END, palette::SOFT, detail.as_slice(), 0);
+    let today = axis::x_of(axis, axis.today)?;
+    // A line that would reach the line of today, or the figure's edge, ends short of the line of today, so the
+    // two do not cross.
+    let is_crossing = start <= today && start + wide > today - 6;
+    if is_crossing || start + wide > axis::RIGHT {
+        figure.label(today - 6, top + 31, figure::SMALL, 400, figure::END, palette::SOFT, detail.as_slice(), 0);
     } else {
         figure.label(start, top + 31, figure::SMALL, 400, figure::START, palette::SOFT, detail.as_slice(), 0);
     }

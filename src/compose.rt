@@ -394,7 +394,7 @@ impl<'a> Composer<'a> {
         text::push_grouped(&mut alt, year.total);
         alt.extend_from_slice(b" in all. The table below gives each month.");
         self.figure(b"year", alt.as_slice());
-        self.paragraph(b"year", b"y1")?;
+        self.paragraph(b"year", b"y1 y2")?;
         self.text(b"| Month | Contributions | Days active |\n|---|---|---|\n");
         for month in year.months.as_slice() {
             let mut name = Vec::new();

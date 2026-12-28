@@ -138,7 +138,7 @@
         # The day's refresh, for a timer on a host of hers. It finds nix and gh on the host's own PATH.
         daily = pkgs.writeShellApplication {
           name = "daily";
-          runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.git pkgs.gnugrep pkgs.jq ];
+          runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.git pkgs.gnugrep pkgs.gnused pkgs.jq ];
           text = builtins.readFile ./tools/daily.sh;
         };
       };
@@ -177,8 +177,12 @@
           tools/refusals.sh "$PWD/twin"
         '';
 
-        # The day's recipe commits the snapshot and the built files alone, and refuses the rest.
-        daily = test "daily" [ pkgs.git pkgs.jq ] "tools/daily-refusals.sh";
+        # The day's recipe commits the snapshot and the built files alone, and refuses the rest. The read stops
+        # on part of an answer and leaves the snapshot as it was.
+        daily = test "daily" [ pkgs.git pkgs.jq ] ''
+          tools/daily-refusals.sh
+          tools/import-refusals.sh
+        '';
 
         # The kit's lock is the lock of the kit's files.
         kit-lock = test "kit-lock" [ pkgs.jq ] "tools/kit-lock.sh";

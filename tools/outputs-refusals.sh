@@ -44,3 +44,12 @@ refused "a figure with one scheme" "has no dark file" rm img/learning-dark.svg
 refused "a figure that moves for every reader" "no rule for reduced motion" sed -i 's|@media (prefers-reduced-motion:reduce){[^<]*</style>|</style>|' img/hello-light.svg
 refused "a chart that names a repository the snapshot lacks" "is no public repository" sed -i 's|>quickchpl<|>quietchpl<|' img/map-light.svg img/map-dark.svg
 refused "another photo" "the photo is not the one" append img/heron.png 'x'
+refused "an em dash in the words of the data" "an em dash or an en dash" sed -i 's|Nice to meet you|Nice \xe2\x80\x94 to meet you|' data/profile.json
+refused "an en dash in a repository's name" "an em dash or an en dash" sed -i '0,/"name": "/s//"name": "\xe2\x80\x93/' data/snapshot.json
+
+# A post's title is her feed's own text, so a dash in it in the snapshot is no fault.
+copy=$(mktemp -d -p "$work")
+cp -r "$here"/{README.md,segments.json,data,img,tools} "$copy"
+sed -i '0,/"title": "/s//"title": "\xe2\x80\x94 /' "$copy/data/snapshot.json"
+"$copy/tools/outputs.sh" > "$work/log" 2>&1 || { cat "$work/log" >&2; echo "tools/outputs-refusals.sh: refused, and should not be: a dash in a post's title" >&2; exit 1; }
+echo "accepted, as it should be: a dash in a post's title in the snapshot"
